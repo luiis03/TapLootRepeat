@@ -10,7 +10,12 @@
     "shard": 1,
     "vein": 0,
     "dust": 0,
-    "notes": "1-2 atributos"
+    "reforge_k": 1,
+    "ascend_shard": 6,
+    "ascend_vein": 0,
+    "ascend_dust": 0,
+    "ascend_gold": 10,
+    "notes": "1-2 atributos; asciende a Tallado"
   },
   {
     "id": "tallado",
@@ -23,7 +28,12 @@
     "shard": 1,
     "vein": 1,
     "dust": 0,
-    "notes": "3 atributos; suelo de los jefes"
+    "reforge_k": 2,
+    "ascend_shard": 0,
+    "ascend_vein": 6,
+    "ascend_dust": 1,
+    "ascend_gold": 25,
+    "notes": "3 atributos; suelo de los jefes; asciende a Rúnico"
   },
   {
     "id": "runico",
@@ -36,7 +46,12 @@
     "shard": 0,
     "vein": 2,
     "dust": 1,
-    "notes": "4 atributos"
+    "reforge_k": 4,
+    "ascend_shard": 0,
+    "ascend_vein": 0,
+    "ascend_dust": 0,
+    "ascend_gold": 0,
+    "notes": "4 atributos; no asciende (una Saga no se fabrica)"
   },
   {
     "id": "saga",
@@ -49,6 +64,11 @@
     "shard": 0,
     "vein": 0,
     "dust": 3,
+    "reforge_k": 8,
+    "ascend_shard": 0,
+    "ascend_vein": 0,
+    "ascend_dust": 0,
+    "ascend_gold": 0,
     "notes": "4 atributos + efecto único"
   },
   {
@@ -62,6 +82,11 @@
     "shard": 0,
     "vein": 0,
     "dust": 5,
+    "reforge_k": 8,
+    "ascend_shard": 0,
+    "ascend_vein": 0,
+    "ascend_dust": 0,
+    "ascend_gold": 0,
     "notes": "bloqueado hasta el Solsticio (peso 0)"
   }
 ]

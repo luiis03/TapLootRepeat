@@ -22,6 +22,10 @@ var fury_level := 0
 var bell_time_left: float:
 	get:
 		return _warning_ticks * _tick_s if _warning_ticks > 0 else -1.0
+## El enemigo está congelado (Aliento de Skadi): ni ataca ni avanza la campana.
+var is_frozen: bool:
+	get:
+		return _frozen_ticks > 0
 ## Segundos que le quedan al espíritu protector para volver a estar listo.
 var shield_cooldown: float:
 	get:
@@ -47,6 +51,13 @@ var _bell_ticks := 0
 var _warning_ticks := 0
 var _shield_ticks := 0
 var _shield_up := false
+## Flecha de Ullr: toques que han acertado desde la última flecha.
+var _ullr_count := 0
+## Ira de Thor: daño guardado para el siguiente enemigo.
+var _thor_carry := BigNum.new()
+## Aliento de Skadi: pasos de congelación que quedan y de inmunidad al hielo después.
+var _frozen_ticks := 0
+var _ice_immune_ticks := 0
 
 
 func _init(state: GameState, balance: Balance, rng: RandomNumberGenerator) -> void:
@@ -81,8 +92,9 @@ func tick() -> Array[Dictionary]:
 		_strike("auto_hit", ArcherStats.auto_damage(_state, _balance), events)
 	if has_enemy() and is_boss:
 		_boss_turn(events)
-	if has_enemy():
+	if has_enemy() and _frozen_ticks == 0:
 		_enemy_turn(events)
+	_tick_freeze()
 	return events
 
 
@@ -93,11 +105,13 @@ func tap() -> Array[Dictionary]:
 	_ticks_since_tap = 0
 	var base := ArcherStats.tap_damage(_state, _balance)
 	_combo_taps += 1.0
-	_strike("tap_hit", base, events)
+	var hit := _strike("tap_hit", base, events)
+	_ullr(hit, events)
 	if has_enemy() and _combo_taps >= _balance.param("combo_taps"):
 		_combo_taps = 0.0
 		var strong := base.mul(BigNum.from_float(_balance.param("combo_multiplier")))
 		_strike("combo_hit", strong, events)
+		_skadi(events)
 	_update_combo()
 	return events
 
@@ -150,6 +164,13 @@ func _spawn_enemy(events: Array[Dictionary]) -> void:
 	else:
 		enemy_max_hp = _balance.enemy_hp(_state.phase)
 	enemy_hp = enemy_max_hp
+	_frozen_ticks = 0
+	_ice_immune_ticks = 0
+	if _thor_carry.is_greater_than(BigNum.new()):
+		var carry := _thor_carry
+		_thor_carry = BigNum.new()
+		events.append({"type": "thor_hit", "amount": carry})
+		_damage_enemy(carry, events, true)
 
 
 ## Campana (aviso y golpe fuerte) y furia del jefe.
@@ -165,6 +186,8 @@ func _boss_turn(events: Array[Dictionary]) -> void:
 		_warning_ticks -= 1
 		if _warning_ticks == 0:
 			_resolve_bell(events)
+	if _frozen_ticks > 0:  # congelado: no empieza una campana nueva (la ya anunciada sigue)
+		return
 	_bell_ticks += 1
 	if _bell_ticks >= _ticks("bell_interval_s"):
 		_bell_ticks = 0
@@ -202,8 +225,8 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 	_damage_archer(amount, events)
 
 
-## Golpe de la arquera: crítico, daño a jefes y robo de vida.
-func _strike(type: String, base: BigNum, events: Array[Dictionary]) -> void:
+## Golpe de la arquera: crítico, daño a jefes y robo de vida. Devuelve el daño final.
+func _strike(type: String, base: BigNum, events: Array[Dictionary]) -> BigNum:
 	var mult := 1.0
 	var crit := _crit_rng.randf() < ArcherStats.stat(_state, _balance, "crit_chance") / 100.0
 	if crit:
@@ -214,6 +237,54 @@ func _strike(type: String, base: BigNum, events: Array[Dictionary]) -> void:
 	events.append({"type": type, "amount": amount, "crit": crit})
 	_leech(amount)
 	_damage_enemy(amount, events)
+	return amount
+
+
+## Flecha de Ullr: cada N toques que aciertan, una flecha de 3 × el daño final del toque.
+## Si el toque ya mató, la flecha se suma al sobrante que recoge Thor.
+func _ullr(hit: BigNum, events: Array[Dictionary]) -> void:
+	var tier := ArcherStats.saga_tier(_state, "ullr")
+	if tier == 0:
+		return
+	_ullr_count += 1
+	if _ullr_count < int(_balance.param("ullr_every_divine" if tier == 2 else "ullr_every")):
+		return
+	_ullr_count = 0
+	var arrow := hit.mul(BigNum.from_float(_balance.param("ullr_mult")))
+	if has_enemy():
+		events.append({"type": "ullr_hit", "amount": arrow})
+		_damage_enemy(arrow, events)
+	else:
+		_thor_charge(arrow, true)
+
+
+## Ira de Thor: guarda un % del daño sobrante para el siguiente enemigo. Cada muerte sustituye
+## la carga anterior; `add` la suma (flecha de Ullr del mismo toque).
+func _thor_charge(excess: BigNum, add := false) -> void:
+	var tier := ArcherStats.saga_tier(_state, "thor")
+	if tier == 0:
+		return
+	var pct := _balance.param("thor_carry_pct_divine" if tier == 2 else "thor_carry_pct")
+	var carry := excess.mul(BigNum.from_float(pct / 100.0))
+	_thor_carry = _thor_carry.add(carry) if add else carry
+
+
+## Aliento de Skadi: el golpe de combo congela al enemigo, salvo si sigue inmune al hielo.
+func _skadi(events: Array[Dictionary]) -> void:
+	var tier := ArcherStats.saga_tier(_state, "skadi")
+	if tier == 0 or not has_enemy() or _frozen_ticks > 0 or _ice_immune_ticks > 0:
+		return
+	_frozen_ticks = _ticks("skadi_freeze_s_divine" if tier == 2 else "skadi_freeze_s")
+	events.append({"type": "frozen", "ticks": _frozen_ticks})
+
+
+func _tick_freeze() -> void:
+	if _frozen_ticks > 0:
+		_frozen_ticks -= 1
+		if _frozen_ticks == 0:
+			_ice_immune_ticks = _ticks("skadi_immune_s")
+	elif _ice_immune_ticks > 0:
+		_ice_immune_ticks -= 1
 
 
 ## Cura un % del daño que de verdad entra (no el sobrante), con tope por paso.
@@ -236,10 +307,14 @@ func _leech(amount: BigNum) -> void:
 		archer_hp = max_hp
 
 
-func _damage_enemy(amount: BigNum, events: Array[Dictionary]) -> void:
+## `from_thor`: el golpe de Thor no encadena, su sobrante se pierde.
+func _damage_enemy(amount: BigNum, events: Array[Dictionary], from_thor := false) -> void:
+	var before := enemy_hp
 	enemy_hp = enemy_hp.sub(amount)
 	if not enemy_hp.is_greater_than(BigNum.new()):
 		enemy_hp = BigNum.new()
+		if not from_thor:
+			_thor_charge(amount.sub(before))
 		_on_enemy_killed(events)
 
 
@@ -260,7 +335,7 @@ func _on_enemy_killed(events: Array[Dictionary]) -> void:
 		items = Loot.roll_boss(_balance, _rng, _state)
 	else:
 		var find := ArcherStats.stat(_state, _balance, "find_pct")
-		var item := Loot.roll_enemy(_balance, _rng, phase, find)
+		var item := Loot.roll_enemy(_balance, _rng, phase, find, _state.hall)
 		if item != null:
 			items.append(item)
 	for item in items:
@@ -287,6 +362,8 @@ func _on_death(events: Array[Dictionary]) -> void:
 	_state.phase = maxi(_balance.zone_start(_state.phase), _state.phase - back)
 	events.append({"type": "death", "phase": _state.phase})
 	archer_hp = ArcherStats.max_hp(_state, _balance)
+	_ullr_count = 0
+	_thor_carry = BigNum.new()
 	_combo_taps = 0.0
 	_update_combo()
 	_start_phase()

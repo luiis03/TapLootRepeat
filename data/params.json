@@ -228,5 +228,70 @@
     "key": "leech_cap_pct_per_tick",
     "value": 0.5,
     "notes": "tope de curación por robo de vida por paso (% vida máxima)"
+  },
+  {
+    "key": "reforge_gold_mult",
+    "value": 5,
+    "notes": "coste de reforja = N × oro de un enemigo del nivel del objeto"
+  },
+  {
+    "key": "reforge_growth",
+    "value": 1.5,
+    "notes": "el coste de reforja se multiplica por esto en cada reforja del objeto"
+  },
+  {
+    "key": "hall_saga_bonus",
+    "value": 5,
+    "notes": "daño % permanente por cada Saga distinta en el Salón"
+  },
+  {
+    "key": "hall_divine_bonus",
+    "value": 10,
+    "notes": "daño % permanente si esa Saga también se descubrió en Divino"
+  },
+  {
+    "key": "undiscovered_saga_weight",
+    "value": 3,
+    "notes": "peso de los efectos Saga aún no descubiertos al sortear"
+  },
+  {
+    "key": "ullr_every",
+    "value": 10,
+    "notes": "Flecha de Ullr: cada N toques que aciertan"
+  },
+  {
+    "key": "ullr_every_divine",
+    "value": 7,
+    "notes": "Flecha de Ullr (Divino)"
+  },
+  {
+    "key": "ullr_mult",
+    "value": 3,
+    "notes": "daño de la flecha = N veces el daño final del toque"
+  },
+  {
+    "key": "thor_carry_pct",
+    "value": 50,
+    "notes": "Ira de Thor: % del daño sobrante que pasa al siguiente enemigo"
+  },
+  {
+    "key": "thor_carry_pct_divine",
+    "value": 100,
+    "notes": "Ira de Thor (Divino)"
+  },
+  {
+    "key": "skadi_freeze_s",
+    "value": 2,
+    "notes": "Aliento de Skadi: segundos de congelación tras el golpe de combo"
+  },
+  {
+    "key": "skadi_freeze_s_divine",
+    "value": 3,
+    "notes": "Aliento de Skadi (Divino)"
+  },
+  {
+    "key": "skadi_immune_s",
+    "value": 4,
+    "notes": "inmunidad al hielo tras una congelación (s)"
   }
 ]

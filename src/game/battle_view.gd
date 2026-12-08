@@ -104,6 +104,13 @@ func show_events(events: Array[Dictionary]) -> void:
 				var item: Item = e["item"]
 				var tag: String = LOOT_TAGS.get(e["result"], "")
 				_float_text(ItemText.title(item) + tag, ItemText.color(item), 0.4, 30)
+			"ullr_hit":
+				_float_text(e["amount"].format() + " ➶", Color(0.6, 1, 0.9), 0.6, 40)
+			"thor_hit":
+				_float_text(e["amount"].format() + " ϟ", Color(0.7, 0.8, 1), 0.65, 44)
+				_shake()
+			"frozen":
+				_float_text("¡Congelado!", Color(0.6, 0.9, 1), 0.65, 36)
 			"dodged":
 				_float_text("Esquiva", Color(0.7, 0.9, 1), 0.15, 32)
 			"death":

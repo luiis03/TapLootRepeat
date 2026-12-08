@@ -9,6 +9,7 @@ const MAX_AUTO_SCRAP := "runico"
 ## Mete un objeto que acaba de caer. Devuelve "equipped" (hueco vacío), "stored" o
 ## "scrapped" (desguace automático o inventario lleno: nunca se pierde).
 static func receive(state: GameState, balance: Balance, item: Item) -> String:
+	Hall.record(state, item)
 	if not state.equipped.has(item.slot):
 		state.equipped[item.slot] = item
 		return "equipped"

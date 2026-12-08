@@ -18,6 +18,9 @@ func test_round_trip_keeps_everything() -> void:
 	state.auto_scrap = 1
 	state.saga_pity = 7
 	state.bosses_beaten = 9
+	state.hall = {"ullr": {"tier": 2, "slot": "boots"}}
+	state.hall_start = "ullr"
+	bow.reforges = 3
 	state.seeds = 40
 	state.talents = {"gold": 2}
 	state.harvests = 3
@@ -37,6 +40,9 @@ func test_round_trip_keeps_everything() -> void:
 	assert_eq(copy.auto_scrap, 1)
 	assert_eq(copy.saga_pity, 7)
 	assert_eq(copy.bosses_beaten, 9)
+	assert_eq(copy.hall, {"ullr": {"tier": 2, "slot": "boots"}})
+	assert_eq(copy.hall_start, "ullr")
+	assert_eq(copy.equipped["bow"].reforges, 3)
 	assert_eq(copy.seeds, 40)
 	assert_eq(copy.talent("gold"), 2)
 	assert_eq(copy.harvests, 3)

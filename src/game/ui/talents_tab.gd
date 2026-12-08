@@ -60,7 +60,10 @@ func _buy(id: String) -> void:
 
 func _ask_harvest() -> void:
 	_confirm.dialog_text = (
-		"La Siega te da %d Semillas.\nVuelves a la fase 1 y pierdes oro, mejoras y arco."
+		(
+			"La Siega te da %d Semillas.\nVuelves a la fase 1 y pierdes oro, mejoras, equipo"
+			+ " y materiales.\nEl Salón de Sagas se conserva."
+		)
 		% Economy.harvest_preview(state, balance)
 	)
 	_confirm.popup_centered()
