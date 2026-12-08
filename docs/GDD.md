@@ -15,12 +15,12 @@
 | Duración | **Historia con final** (~40–60 h) y después **modo infinito por temporadas** |
 | Temporadas | **Personaje de temporada:** cada ~6–8 semanas se empieza una arquera nueva con una regla especial (p. ej. "los críticos congelan"). Al acabar, sus Sagas y recompensas pasan a la cuenta principal |
 | Tono / mundo | **Folklore nórdico** |
-| Protagonista | **La arquera** (jugadora) |
+| Protagonista | **La arquera** (jugadora). **El jugador le pone nombre** al empezar, y ese nombre es el que sale en las clasificaciones |
 | Antagonista | **El espantapájaros**: un ser antiguo atado a los campos, un "guardián del grano" corrompido. Es **villano recurrente**: jefe al final de cada acto, cada vez más fuerte, y **jefe final** |
 
 ## 2. Mundo y narrativa
 
-- **4 actos por estaciones:**
+- **4 actos por estaciones, con 4 zonas por acto** (16 zonas y unos 20 jefes en total). El jefe de la 4.ª zona de cada acto es el espantapájaros.
   1. **Otoño:** campos de cosecha y aldea.
   2. **Invierno:** bosques helados, draugr.
   3. **Primavera podrida:** pantanos, nøkken.
@@ -35,16 +35,23 @@
 
 - **Combate 1 contra 1:** dos combatientes quietos y enfrentados, de cuerpo entero.
 - **Ritmo:** cada fase tiene **5–10 enemigos** que entran uno tras otro (2–5 s cada uno). Después viene el jefe de zona (30 s o más).
+- **Zona de toque:** cualquier punto de la zona de combate (mitad superior). Acertar en los puntos débiles de los jefes da daño extra. Se puede jugar con una mano o con varios dedos.
 - **Toque + barra de combo:**
   - Cada toque inflige daño con un efecto pequeño, sin animar a la arquera.
-  - Cada N toques se llena la barra de combo y se dispara un **ataque animado de verdad**.
+  - La barra se llena con **unos 20 toques** (menos con talentos) y **se vacía poco a poco** si dejas de tocar.
+  - Al llenarse, dispara un **ataque animado de verdad**.
   - La arquera también ataca sola, a su ritmo.
 - **Respuesta al toque** (todo se puede desactivar):
   - Vibración.
   - **Números de daño pintados** a pincel, de color según el elemento.
   - **Temblor de cámara y pausa de impacto** en los golpes grandes.
-- **El enemigo pega.** La arquera tiene vida y defensa, y puede morir.
-- **3–4 habilidades activas** con tiempo de recarga, cada una con su animación pintada. Se pueden automatizar más adelante.
+- **El enemigo pega.** La arquera puede morir.
+- **Defensa:**
+  - Atributos pasivos: vida, armadura, esquiva y regeneración.
+  - Una **defensa activa** (un espíritu protector) para bloquear los golpes anunciados de los jefes.
+- **3–4 habilidades activas** con tiempo de recarga, que **invocan espíritus nórdicos** (cuervos de Odín, lobo, valquiria, espíritu protector).
+  - Cada invocación tiene su animación pintada y su elemento sigue la escuela del equipo.
+  - Se pueden automatizar tras un Solsticio.
 - **Activo frente a idle:** tocar rinde **×3–5** más que el automático. El juego avanza solo.
 - **Sin conexión:**
   - La arquera repite la fase más alta que supera con seguridad: gana oro, experiencia y algo de loot.
@@ -58,6 +65,7 @@
   - **Dejar de tocar:** el jefe se protege (escudo, espinas, reflejo) y tocar entonces te daña.
   - **Aviso y respuesta:** la campana o un grito anuncian un golpe fuerte; hay que responder en la ventana justa.
   - **Fases y esbirros:** el jefe cambia de pose o fase, invoca esbirros o se cura.
+- **Furia de los jefes:** pasados X segundos, el jefe se enfurece y pega más y más rápido hasta matarte. Es un temporizador "blando".
 - **Muerte con castigo:** se **retroceden unas fases** (hasta el inicio de la zona) y se pierde el loot sin recoger.
 
 ### Clase y elementos
@@ -67,6 +75,14 @@
 ## 4. Loot y equipo
 
 - **6 huecos:** arco, capucha/diadema, capa/torso, brazales, botas y amuleto.
+- **Familias de atributos:**
+  - **Ofensivos:** daño de toque, daño automático, probabilidad y daño de crítico, velocidad de ataque, daño elemental, daño a jefes.
+  - **Defensivos:** vida, armadura, esquiva, regeneración, resistencias elementales, robo de vida.
+  - **Utilidad:** oro extra, hallazgo de objetos, más Semillas en la Siega, ganancia sin conexión.
+- **Inventario:**
+  - Unos **40 huecos**, ampliables.
+  - **Desguace automático** por rareza.
+  - Flecha verde o roja que compara cada objeto con el equipado.
 - **Caída del loot:** cada enemigo tiene una probabilidad de soltar objeto (sube con "hallazgo de objetos"). Los jefes siempre sueltan 1–3 objetos con una rareza mínima garantizada.
 - **Rarezas con nombres nórdicos:**
 
@@ -81,7 +97,7 @@
 - **Conjuntos por dioses o clanes:** p. ej. "Legado de Skadi" (hielo) y "Furia de Surt" (fuego). Son 3–4 piezas Saga con bonus a las 2 y a las 4 piezas.
 - **Encantar** (se paga con oro):
   - **Reforjar un atributo:** se vuelve a tirar uno y el resto queda bloqueado.
-  - **Ascender rareza:** fusión o materiales; conserva parte de los atributos.
+  - **Ascender rareza:** cuesta **materiales de desguace** (por rareza) más oro y añade un atributo nuevo.
 
 ## 5. Economía y progresión
 
@@ -92,8 +108,9 @@
 | Reinicio | Cuándo | Moneda | Uso |
 |---|---|---|---|
 | **La Siega** (corto, horas) | Cuando quiera el jugador, tras superar la primera zona del ciclo. El juego avisa cuando conviene | **Semillas de Yggdrasil** (crecen con la fase alcanzada) | Árbol de talentos |
-| **El Solsticio** (largo, días o semanas) | Tras vencer a un jefe de acto | **Ascuas del Solsticio** | Desbloquea sistemas nuevos |
+| **El Solsticio** (largo, días o semanas) | Tras vencer a un jefe de acto | **Ascuas del Solsticio** | Desbloquea sistemas nuevos: **conjuntos y rareza Divino**, **automatizaciones** (auto-habilidades, auto-Siega, desguace avanzado) y **nuevas ramas de Yggdrasil** |
 
+- **Ritmo:** la **primera Siega llega a los 20–30 min**, para enseñar el sistema. Los ciclos siguientes duran **1–3 h** de juego activo y se alargan según se avanza.
 - **Al reiniciar:** el equipo y el inventario se pierden. Los objetos **Saga y Divino** descubiertos quedan en el **Salón de Sagas**, que da bonus permanentes y permite empezar con uno de ellos.
 - **Talentos:** árbol **Yggdrasil** con ramas por estilo (toque, automático, elementos, loot, defensa).
 
@@ -130,7 +147,11 @@
 | Motor | **Godot 4** |
 | Lenguaje | **GDScript** con tipado estático |
 | Números | Clase propia de **números enormes** (mantisa y exponente, sin límite) con sufijos K/M/B/T/aa/ab… y opción de notación científica |
-| Datos | Objetos, enemigos, atributos y jefes definidos en archivos de datos, no en el código *(por confirmar)* |
+| Datos | **Hojas de cálculo (CSV) → script → JSON** que carga el juego. Se equilibra sin tocar código |
+| Pruebas | **Tests automáticos con un mínimo del 80 % de cobertura** y un **simulador de equilibrio** sin gráficos que juega unas 60 h en segundos |
+| Revisión | **Una PR por funcionalidad**, explicada en español y con instrucciones para probarla. El autor aprueba |
+| Versiones de prueba | **Exportación web** jugable en el navegador para cada avance. El proyecto también se puede abrir en Godot |
+| Anti-trampas | **Validación básica** (progreso imposible para el tiempo jugado, saltos de récord) y opción de reportar. Sin recoger más datos |
 | Guardado | Local + **copia en la nube** (Google Play Games / Game Center) + **clasificaciones de temporada** |
 | Privacidad | **Datos mínimos:** solo un nombre de usuario (y el identificador técnico imprescindible) para las clasificaciones. Sin analítica invasiva ni perfiles de usuario. Los anuncios se configuran en modo no personalizado |
 | Idiomas | **Español + inglés** desde el día 1, con todos los textos en tablas de traducción |
@@ -155,10 +176,47 @@
   - **Objetivo:** comprobar que es divertido antes de producir arte.
 - **Estrategia de lanzamiento:** **acceso anticipado o beta abierta pronto**, en cuanto el bucle sea divertido, y crecer con la comunidad.
 
+## 10. Arquitectura del código (propuesta)
+
+```
+project.godot
+data/                 # JSON generado desde las hojas de cálculo (no editar a mano)
+balance/              # CSV de las hojas de cálculo (fuente de verdad del equilibrio)
+tools/                # scripts: csv→json, simulador de equilibrio sin gráficos
+src/
+  core/               # lógica pura, sin nodos ni dibujo → 100 % testeable
+    bignum.gd         # números enormes (mantisa y exponente)
+    combat/           # bucle de combate, combo, furia, mecánicas de jefe
+    loot/             # generación de objetos, atributos, rarezas, desguace
+    economy/          # oro, costes de mejoras, Siega y Solsticio
+    progression/      # actos, zonas, fases, Yggdrasil, Salón de Sagas
+    offline.gd        # cálculo del progreso sin conexión
+  game/               # escenas y nodos: presentación del estado de core/
+    battle/           # combatientes, esqueleto 2D, poses, efectos, números pintados
+    ui/               # las 5 pestañas
+  services/           # guardado local, nube, clasificaciones, anuncios, vibración
+  i18n/               # tablas de traducción ES/EN
+tests/                # tests unitarios (GUT) + medición de cobertura
+```
+
+- **Regla de oro:** la lógica de juego vive en `core/` y no conoce Godot ni la pantalla. Por eso se puede testear al 80 % o más y el simulador de equilibrio usa exactamente el mismo código que el juego.
+- **Tiempo fijo:** el combate avanza en pasos de tiempo fijos. Así el progreso sin conexión y el simulador reproducen lo mismo que el juego en vivo.
+- **Guardado:** JSON versionado con migraciones. Copia en la nube mediante los servicios de cada plataforma, sin servidor propio.
+
+## 11. Hitos
+
+| # | Hito | Contenido |
+|---|---|---|
+| 0 | Base | Proyecto Godot, CI (tests + cobertura + exportación web), números enormes, CSV → JSON |
+| 1 | **Prototipo gris de combate** | Toque, combo con decaimiento y ataque automático; enemigo que pega; 1 zona de 10 fases; 1 jefe con una mecánica y furia; loot básico; mejoras con oro; 1 Siega y Yggdrasil mínimo |
+| 2 | Bucle Diablo | 6 huecos, 5 rarezas, atributos, desguace, reforja, ascenso, Salón de Sagas, primeras 2 invocaciones |
+| 3 | Acto 1 completo | 4 zonas, jefes con todas las mecánicas, el espantapájaros, progreso sin conexión, simulador de equilibrio |
+| 4 | Prueba de arte | LoRA de la arquera y el espantapájaros, esqueleto y poses, interfaz con la capa, sonido |
+| 5 | **Beta abierta** | Acto 1 pulido, guardado en la nube, anuncios opcionales, ES/EN |
+| 6+ | Actos 2–4, Solsticio, temporadas | Contenido en actualizaciones con la comunidad |
+
 ## Pendientes / próximas preguntas
 - Fórmulas de daño y defensa, curvas de economía (oro, coste de mejoras, Semillas).
-- Lista de atributos y catálogo de efectos Saga y conjuntos.
+- Catálogo de efectos Saga y de conjuntos.
 - Catálogo de jefes por acto y diseño detallado de sus mecánicas.
-- Qué desbloquea cada Solsticio.
-- Tamaño de N en la barra de combo y diseño de las 3–4 habilidades.
-- Arquitectura del código del prototipo en Godot.
+- Nombres y efectos concretos de los espíritus invocables.
