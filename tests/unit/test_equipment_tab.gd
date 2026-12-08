@@ -24,3 +24,12 @@ func test_tab_lists_items_and_buttons_work() -> void:
 	assert_eq(state.inventory.size(), 3)
 	assert_eq(state.material("dust"), 3)
 	assert_signal_emitted(tab, "changed")
+
+
+func test_auto_scrap_options_stop_at_runico() -> void:
+	var tab: VBoxContainer = EquipmentTab.new()
+	tab.state = GameState.new()
+	tab.balance = Balance.load_default()
+	add_child_autofree(tab)
+	var option: OptionButton = tab.find_children("*", "OptionButton", true, false)[0]
+	assert_eq(option.item_count, 4)  # no, Tosco, Tallado, Rúnico

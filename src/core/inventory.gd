@@ -2,6 +2,8 @@ class_name Inventory
 ## Equipo e inventario: recibir lo que cae, equipar, desguazar y comparar objetos.
 
 const MATERIALS: Array[String] = ["shard", "vein", "dust"]
+## El desguace automático nunca pasa de Rúnico: una Saga no se puede fabricar.
+const MAX_AUTO_SCRAP := "runico"
 
 
 ## Mete un objeto que acaba de caer. Devuelve "equipped" (hueco vacío), "stored" o
@@ -11,7 +13,8 @@ static func receive(state: GameState, balance: Balance, item: Item) -> String:
 		state.equipped[item.slot] = item
 		return "equipped"
 	var full := state.inventory.size() >= int(balance.param("inventory_slots"))
-	if full or balance.rarity_index(item.rarity) <= state.auto_scrap:
+	var auto := mini(state.auto_scrap, balance.rarity_index(MAX_AUTO_SCRAP))
+	if full or balance.rarity_index(item.rarity) <= auto:
 		_salvage(state, balance, item)
 		return "scrapped"
 	state.inventory.append(item)
@@ -29,6 +32,21 @@ static func equip(state: GameState, index: int) -> bool:
 		state.inventory.remove_at(index)
 	state.equipped[item.slot] = item
 	return true
+
+
+## Quita objetos que las tablas actuales no conocen (partida antigua o dañada), para que
+## nada falle al compararlos o desguazarlos.
+static func drop_unknown(state: GameState, balance: Balance) -> void:
+	var known := func(item: Item) -> bool:
+		if not (item.slot in balance.slot_ids()) or balance.rarity_index(item.rarity) < 0:
+			return false
+		return item.stats.keys().all(
+			func(id: String) -> bool: return not balance.stat(id).is_empty()
+		)
+	state.inventory = state.inventory.filter(known)
+	for slot: String in state.equipped.keys():
+		if slot != state.equipped[slot].slot or not known.call(state.equipped[slot]):
+			state.equipped.erase(slot)
 
 
 static func scrap(state: GameState, balance: Balance, index: int) -> bool:

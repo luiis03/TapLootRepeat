@@ -42,7 +42,6 @@ inventory_slots,40,huecos del inventario
 compare_margin,0.02,margen de la flecha verde/roja
 saga_score_bonus,2,puntuación extra de un objeto Saga
 crit_mult_base,1.5,multiplicador base del crítico
-armor_k_base,10,K de la armadura en la fase 1
 armor_k_growth,1.4,crecimiento de K por fase
 armor_cap_pct,75,tope de reducción por armadura (%)
 leech_cap_pct_per_tick,0.5,tope de curación por robo de vida por paso (% vida máxima)

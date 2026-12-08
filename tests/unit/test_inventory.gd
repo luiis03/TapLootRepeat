@@ -96,3 +96,23 @@ func test_compare_with_equipped() -> void:
 	assert_eq(Inventory.compare(state, balance, _item("bow", "tosco", {"tap_pct": 8.0})), 1)
 	assert_eq(Inventory.compare(state, balance, _item("bow", "tosco", {"tap_pct": 6.0})), -1)
 	assert_eq(Inventory.compare(state, balance, _item("bow", "tosco", {"tap_pct": 7.1})), 0)
+
+
+func test_auto_scrap_never_destroys_a_saga() -> void:
+	Inventory.receive(state, balance, _item("bow", "tosco", {}))
+	state.auto_scrap = balance.rarity_index("saga")  # valor fuera de rango (partida vieja)
+	assert_eq(Inventory.receive(state, balance, _item("bow", "saga", {})), "stored")
+	assert_eq(Inventory.receive(state, balance, _item("bow", "runico", {})), "scrapped")
+
+
+func test_drop_unknown_removes_items_the_tables_do_not_know() -> void:
+	state.equipped["bow"] = _item("bow", "tosco", {"tap_pct": 5.0})
+	state.equipped["hood"] = _item("hood", "mitico", {})
+	state.equipped["cape"] = _item("boots", "tosco", {})
+	state.inventory.append(_item("bow", "tosco", {"old_stat": 1.0}))
+	state.inventory.append(_item("", "tosco", {}))
+	state.inventory.append(_item("boots", "runico", {"dodge": 2.0}))
+	Inventory.drop_unknown(state, balance)
+	assert_eq(state.equipped.keys(), ["bow"])
+	assert_eq(state.inventory.size(), 1)
+	assert_eq(state.inventory[0].slot, "boots")

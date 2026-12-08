@@ -120,3 +120,9 @@ func test_regen_from_gear() -> void:
 	battle.archer_hp = BigNum.from_float(10.0)
 	battle.tick()  # (1 + 2) % de 50 por segundo -> 0,15 por paso
 	assert_almost_eq(battle.archer_hp.to_float(), 10.15, 1e-9)
+
+
+func test_fractional_attack_speed_counts() -> void:
+	_equip("boots", {"atk_speed": 2.5})
+	# 10 ataques cada 1000 pasos sin velocidad; con +2,5 % salen 1025 periodos de 10 pasos
+	assert_eq(_count(_ticks(_battle_at(12), 1000), "auto_hit"), 102)

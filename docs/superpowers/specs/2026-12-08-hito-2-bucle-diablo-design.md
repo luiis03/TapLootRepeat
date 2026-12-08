@@ -82,12 +82,13 @@ Llegan además las dos primeras invocaciones activas.
   - Probabilidad `S[crit_chance]/100`; si sale, el golpe se multiplica por `1,5 + S[crit_dmg]/100`.
   - Las tiradas usan un `crit_rng` propio, con semilla derivada de la principal, para que el número de toques no altere el loot.
   - El golpe de combo hace su propia tirada sobre el `toque sin crítico × 10`.
-- **Velocidad de ataque:** cada tick, `prog += 100 + S[atk_speed]`. Hay ataque automático cuando `prog ≥ ticks_auto × 100`, y entonces `prog −= ticks_auto × 100`.
+- **Velocidad de ataque:** cada tick, `prog += 10000 + round(100 × S[atk_speed])`. Hay ataque automático cuando `prog ≥ ticks_auto × 10000`, y entonces `prog −= ticks_auto × 10000`. Se cuenta en enteros para que sea exacto y no pierda la parte decimal del atributo.
 - **Daño a jefes:** `× (1 + S[boss_dmg]/100)` sobre todo daño al jefe.
 - **Vida:** `(base + mejoras) × (1 + S[hp_pct]/100)`.
 - **Armadura:**
-  - Cada objeto guarda sus puntos: `pct/100 × q × K(nivel)`, con `K(f) = 10 × 1,4^(f−1)`.
+  - Cada objeto guarda su `pct`, que ya incluye la calidad. Sus puntos equivalen a `pct/100 × K(nivel)`, con `K(f) ∝ 1,4^(f−1)`.
   - La reducción en la fase actual es `A/(A + K(fase))`, con tope del 75 %.
+  - Se calcula como `a/(1+a)`, con `a = Σ pct/100 × 1,4^(nivel − fase)`. Es equivalente y nunca desborda un float.
   - Así el equipo viejo pierde valor al avanzar.
 - **Esquiva:** una tirada por golpe normal del enemigo (también con `crit_rng`).
 - **Orden de un golpe normal:** esquiva → furia → armadura.
@@ -100,7 +101,8 @@ Llegan además las dos primeras invocaciones activas.
 ## 4. Inventario
 - **40 huecos.** El objeto que cae entra en el inventario. Si el hueco correspondiente está vacío, se equipa solo.
 - **Desguace automático:**
-  - Es un ajuste del jugador: desactivado, hasta Tosco, hasta Tallado o hasta Rúnico.
+  - Es un ajuste del jugador: desactivado, hasta Tosco, hasta Tallado o hasta Rúnico. Nunca llega a Saga.
+  - Si el hueco del objeto está vacío, se equipa aunque el desguace automático lo cubra.
   - Va desactivado por defecto.
   - Lo que cae con una rareza igual o menor se desguaza en el acto.
   - Con el inventario lleno, lo que cae se desguaza solo, así que nunca se pierden materiales.
@@ -177,7 +179,8 @@ Llegan además las dos primeras invocaciones activas.
 ## Guardado
 - `SaveService.VERSION = 2`.
 - Una partida v1 se carga sin el arco (se descarta `bow_pct`); el resto se conserva.
-- Los objetos se guardan como diccionarios. Los números del objeto son pequeños y van como float; la armadura va como texto BigNum.
+- Los objetos se guardan como diccionarios. Todos sus números son pequeños y van como float.
+- Al cargar se descartan los objetos con hueco, rareza o atributo que las tablas actuales no conocen.
 
 ## Fuera del hito 2
 - Elementos y resistencias.
@@ -195,6 +198,9 @@ Llegan además las dos primeras invocaciones activas.
 5. **Crítico:** no afecta a las invocaciones. Cuervos escalan con el toque y lobo con el automático. Skadi no pausa la furia. Thor no encadena y pasa el 50 %.
 6. **Hallazgo:** solo afecta a la probabilidad de caída. Huecos con afinidad. Comparación por puntuación ponderada. Ascenso solo hasta Rúnico. Los materiales se pierden en la Siega. La Saga inicial es una copia de nivel 1.
 7. **Topes:** se toman los más prudentes de los dos agentes (crítico 50 %, velocidad +100 %, esquiva 40 %). La armadura es una fracción de K en el nivel en que cae el objeto.
+
+## Pendiente conocido
+- `_crit_rng` y el `_rng` del loot se vuelven a sembrar con `rng_seed` en cada combate nuevo (al cargar y tras la Siega). Es determinista, pero se repite la secuencia. Hay que guardar el estado de los generadores cuando lleguen el progreso sin conexión y el simulador (hito 3).
 
 ## Riesgo principal
 Los atributos escalan en lineal y la vida del enemigo en exponencial, así que el equipo puede sentirse poco relevante. Hay que mirarlo en la primera prueba jugando. La alternativa es `s = 1,06^(nivel−1)`.

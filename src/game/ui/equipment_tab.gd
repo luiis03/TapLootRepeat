@@ -23,7 +23,7 @@ func _ready() -> void:
 	bar.add_child(_materials)
 	_auto_scrap.add_theme_font_size_override("font_size", 22)
 	_auto_scrap.add_item("Desguace auto: no", 0)
-	for i in balance.rarity_ids().size() - 1:
+	for i in balance.rarity_index(Inventory.MAX_AUTO_SCRAP) + 1:
 		var id := balance.rarity_ids()[i]
 		_auto_scrap.add_item("Desguace auto: hasta %s" % ItemText.RARITIES[id], i + 1)
 	_auto_scrap.item_selected.connect(_on_auto_scrap)

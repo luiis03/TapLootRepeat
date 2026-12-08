@@ -35,7 +35,7 @@ var _crit_rng := RandomNumberGenerator.new()
 var _mode := Mode.SPAWNING
 var _tick_s: float
 var _spawn_ticks_left := 0
-## Progreso del ataque automático en centésimas de paso (la velocidad de ataque suma más).
+## Progreso del ataque automático en diezmilésimas de paso (la velocidad de ataque suma más).
 var _auto_progress := 0
 ## Curación por robo de vida ya hecha en este paso (tiene tope).
 var _leech_this_tick := 0.0
@@ -74,8 +74,8 @@ func tick() -> Array[Dictionary]:
 		if _spawn_ticks_left <= 0:
 			_spawn_enemy(events)
 		return events
-	_auto_progress += 100 + roundi(ArcherStats.stat(_state, _balance, "atk_speed"))
-	var period := _ticks("auto_interval_s") * 100
+	_auto_progress += 10000 + roundi(ArcherStats.stat(_state, _balance, "atk_speed") * 100.0)
+	var period := _ticks("auto_interval_s") * 10000
 	if _auto_progress >= period:
 		_auto_progress -= period
 		_strike("auto_hit", ArcherStats.auto_damage(_state, _balance), events)

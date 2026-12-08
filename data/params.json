@@ -215,11 +215,6 @@
     "notes": "multiplicador base del crítico"
   },
   {
-    "key": "armor_k_base",
-    "value": 10,
-    "notes": "K de la armadura en la fase 1"
-  },
-  {
     "key": "armor_k_growth",
     "value": 1.4,
     "notes": "crecimiento de K por fase"
