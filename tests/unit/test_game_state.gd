@@ -78,3 +78,30 @@ func test_corrupt_items_are_skipped() -> void:
 	var state := GameState.from_dict({"equipped": {"bow": "x"}, "inventory": [1, {"rarity": 2}]})
 	assert_true(state.equipped.is_empty())
 	assert_true(state.inventory.is_empty())
+
+
+func test_rng_state_survives_a_save() -> void:
+	var state := GameState.new()
+	state.rng_seed = 9
+	state.rng("loot").randi()
+	var expected := state.rng("loot").randi()
+	var fresh := GameState.new()
+	fresh.rng_seed = 9
+	fresh.rng("loot").randi()
+	var loaded := GameState.from_dict(fresh.to_dict())
+	assert_eq(loaded.rng("loot").randi(), expected)
+
+
+func test_rngs_keep_their_old_seeds() -> void:
+	var state := GameState.new()
+	state.rng_seed = 9
+	assert_eq(state.rng("loot").seed, 9)
+	assert_eq(state.rng("crit").seed, hash("crit:9"))
+	assert_eq(state.rng("forge").seed, hash("forge:9"))
+
+
+func test_unused_loaded_rng_states_are_kept() -> void:
+	var data := {"rng_seed": "9", "rng_states": {"forge": "12345"}, "last_seen": 77}
+	var state := GameState.from_dict(data)
+	assert_eq(state.to_dict()["rng_states"], {"forge": "12345"})
+	assert_eq(state.last_seen, 77)

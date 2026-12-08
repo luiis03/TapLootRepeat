@@ -10,7 +10,7 @@ const TalentsTab := preload("res://src/game/ui/talents_tab.gd")
 var _balance := Balance.load_default()
 var _save := SaveService.new()
 var _state: GameState
-var _rng := RandomNumberGenerator.new()
+var _rng: RandomNumberGenerator
 var _battle: Battle
 var _step: FixedStep
 var _view: BattleView
@@ -22,7 +22,7 @@ var _gear_dirty := true
 var _forge_dirty := true
 var _hall_dirty := true
 ## Reforja y ascenso con su propio generador, para no alterar la secuencia del botín.
-var _forge_rng := RandomNumberGenerator.new()
+var _forge_rng: RandomNumberGenerator
 var _equipment: EquipmentTab
 var _forge: ForgeTab
 var _hall: HallTab
@@ -34,11 +34,12 @@ func _ready() -> void:
 	Inventory.drop_unknown(_state, _balance)
 	for item: Item in _state.equipped.values() + _state.inventory:  # partidas de antes del Salón
 		Hall.record(_state, item)
-	_rng.seed = _state.rng_seed
-	_forge_rng.seed = hash("forge:%d" % _state.rng_seed)
+	_rng = _state.rng("loot")
+	_forge_rng = _state.rng("forge")
 	_step = FixedStep.new(_balance.param("tick_s"))
 	_build_ui()
 	_new_battle()
+	_collect_offline()
 
 
 func _process(delta: float) -> void:
@@ -54,6 +55,37 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED]:
 		if _state != null:
 			_save.save(_state)
+	elif what == NOTIFICATION_APPLICATION_RESUMED and _battle != null:
+		_collect_offline()
+
+
+## Progreso sin conexión desde el último guardado: lo suma, guarda y lo cuenta en un aviso.
+func _collect_offline() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	var gains := Offline.apply(_state, _balance, Offline.elapsed(_state, _balance, now))
+	_save.save(_state)
+	if gains.is_empty():
+		return
+	_gear_dirty = true
+	_forge_dirty = true
+	_hall_dirty = true
+	_refresh_tabs()
+	var seconds: int = gains["seconds"]
+	var dialog := AcceptDialog.new()
+	dialog.title = "Mientras no estabas"
+	dialog.dialog_text = (
+		"%d h %d min en la fase %d\n+%s de oro\n%d objetos"
+		% [
+			seconds / 3600,
+			seconds % 3600 / 60,
+			gains["phase"],
+			gains["gold"].format(),
+			gains["items"].size()
+		]
+	)
+	dialog.confirmed.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered()
 
 
 ## Pasa los eventos a la vista y guarda (una vez) en los momentos clave. Devuelve si cambió el

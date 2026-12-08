@@ -32,6 +32,13 @@ var seeds := 0
 var talents := {}
 var harvests := 0
 var rng_seed := 0
+## Hora Unix del último guardado (para el progreso sin conexión). 0 = desconocida.
+var last_seen := 0
+
+## Generadores de azar por nombre ("loot", "crit", "forge"); su estado se guarda en la partida.
+var _rngs := {}
+## Estados leídos de la partida que aún no se han usado para crear su generador.
+var _rng_states := {}
 
 
 func level(id: String) -> int:
@@ -46,7 +53,24 @@ func material(id: String) -> int:
 	return int(materials.get(id, 0))
 
 
+## Generador persistente: misma semilla inicial que antes del hito 3 ("loot" usa rng_seed tal
+## cual, el resto hash("nombre:semilla")) y, si la partida lo guardó, su estado.
+func rng(name: String) -> RandomNumberGenerator:
+	if not _rngs.has(name):
+		var gen := RandomNumberGenerator.new()
+		gen.seed = rng_seed if name == "loot" else hash("%s:%d" % [name, rng_seed])
+		if _rng_states.has(name):
+			gen.state = _rng_states[name]
+		_rngs[name] = gen
+	return _rngs[name]
+
+
 func to_dict() -> Dictionary:
+	var rng_states := {}
+	for name: String in _rng_states:
+		rng_states[name] = str(_rng_states[name])
+	for name: String in _rngs:
+		rng_states[name] = str(_rngs[name].state)
 	var gear := {}
 	for slot: String in equipped:
 		gear[slot] = equipped[slot].to_dict()
@@ -69,6 +93,8 @@ func to_dict() -> Dictionary:
 		"harvests": harvests,
 		# como texto: JSON guarda los números como float y perdería precisión en 64 bits
 		"rng_seed": str(rng_seed),
+		"rng_states": rng_states,
+		"last_seen": last_seen,
 	}
 
 
@@ -108,6 +134,11 @@ static func from_dict(data: Dictionary) -> GameState:
 	state.talents = _int_dict(data.get("talents", {}))
 	state.harvests = int(data.get("harvests", 0))
 	state.rng_seed = str(data.get("rng_seed", "0")).to_int()
+	var rng_states: Variant = data.get("rng_states", {})
+	if rng_states is Dictionary:
+		for name: Variant in rng_states:
+			state._rng_states[str(name)] = str(rng_states[name]).to_int()
+	state.last_seen = int(data.get("last_seen", 0))
 	return state
 
 

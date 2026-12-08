@@ -79,3 +79,9 @@ thorns_duration_s,3,segundos que duran las espinas
 thorns_reflect_pct,4,cada toque con espinas quita este % de la vida máxima de la arquera
 heal_phase_at_pct,50,el jefe cambia de fase al bajar de este % de vida
 boss_heal_pct_per_s,1,curación del jefe en su segunda fase (% de su vida máxima por segundo)
+offline_cap_h,8,tope de horas del progreso sin conexión
+offline_min_s,60,ausencias más cortas no cuentan (s)
+offline_sample_s,60,segundos de combate real que se simulan para estimar la granja
+offline_safe_hp_pct,50,la fase es segura si la arquera no baja de este % de vida en la muestra
+offline_loot_factor,0.5,fracción de los objetos que caerían jugando
+offline_loot_cap,20,máximo de objetos por ausencia
