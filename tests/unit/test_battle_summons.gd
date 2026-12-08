@@ -116,3 +116,49 @@ func test_fenrir_wolf_lasts_twice_as_long() -> void:
 	var battle := _battle_at(20)
 	battle.summon("wolf")
 	assert_eq(_of(_ticks(battle, 200), "wolf_bite").size(), 24)
+
+
+func test_divine_fenrir_lasts_longer_with_higher_cap() -> void:
+	var item := Item.new()
+	item.slot = "amulet"
+	item.rarity = "divino"
+	item.saga = "fenrir"
+	state.equipped["amulet"] = item
+	var battle := _battle_at(20)
+	battle.summon("wolf")
+	assert_eq(_of(_ticks(battle, 200), "wolf_bite").size(), 30)
+	state.upgrades = {"auto": 99}
+	battle = _battle_at(20)
+	battle.archer_hp = BigNum.from_float(10.0)
+	battle.summon("wolf")
+	_ticks(battle, 5)
+	assert_almost_eq(battle.archer_hp.to_float(), 11.75, 1e-6)  # tope 3 % de 50 + 0,25 regen
+
+
+func test_summons_apply_boss_damage_and_charge_thor() -> void:
+	var amulet := Item.new()
+	amulet.slot = "amulet"
+	amulet.rarity = "saga"
+	amulet.saga = "thor"
+	amulet.stats = {"boss_dmg": 100.0}
+	state.equipped["amulet"] = amulet
+	state.upgrades["tap"] = 1000000
+	state.phase = 10
+	state.max_phase_cycle = 10
+	var battle := Battle.new(state, balance, rng)
+	for i in 1000:
+		if battle.is_boss and battle.has_enemy():
+			break
+		if battle.has_enemy():
+			battle.tap()
+		else:
+			battle.tick()
+	state.upgrades["tap"] = 0
+	battle.summon("ravens")
+	var pecks := _of(_ticks(battle, 2), "raven_hit")
+	assert_almost_eq(pecks[0]["amount"].to_float(), 5.0, 1e-9)  # 2,5 × 2 contra el jefe
+	battle.enemy_hp = BigNum.from_float(1.0)
+	_ticks(battle, 2)  # el picotazo mata con 4 de sobra -> Thor guarda 2
+	var thor := _of(_ticks(battle, 10), "thor_hit")
+	assert_eq(thor.size(), 1)
+	assert_almost_eq(thor[0]["amount"].to_float(), 2.0, 1e-9)

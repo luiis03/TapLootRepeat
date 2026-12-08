@@ -95,9 +95,9 @@ func refresh(battle: Battle, state: GameState, balance: Balance) -> void:
 	for kind: String in _summons:
 		var button: Button = _summons[kind]
 		var left := battle.summon_cooldown(kind)
-		var name: String = SUMMON_NAMES[kind]
-		button.disabled = left > 0.0
-		button.text = name if left <= 0.0 else "%s %d s" % [name, ceili(left)]
+		var label: String = SUMMON_NAMES[kind]
+		button.disabled = left > 0.0 or battle.summon_active(kind)
+		button.text = label if left <= 0.0 else "%s %d s" % [label, ceili(left)]
 
 
 func show_events(events: Array[Dictionary]) -> void:
