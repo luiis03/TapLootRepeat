@@ -110,3 +110,8 @@ El objetivo del GDD §3 es: repetir la fase más alta superada con seguridad, ga
 
 - El simulador puede mostrar que el muro de la Huldra (curación más espinas) está demasiado alto. Se reajusta con los números de `zones.csv` y `params.csv`, sin tocar código.
 - El simulador va lento en GDScript, porque cada paso hace operaciones con BigNum. Si 10 h tardan demasiado, se simula menos tiempo o se aligera el bot.
+
+## Pendiente conocido
+
+- **Pestaña oculta en la web:** el tiempo con la pestaña oculta no da progreso sin conexión, porque el navegador no avisa de la pausa. Escuchar el foco daría doble ganancia en el escritorio, donde el juego sigue corriendo sin foco. Se resolverá con la exportación móvil.
+- **Reloj adelantado:** adelantar la hora del dispositivo da hasta 8 h de ganancia en cada apertura. La validación anti-trampas del GDD §7 queda para la beta.
