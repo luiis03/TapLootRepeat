@@ -209,7 +209,7 @@ tests/                # tests unitarios (GUT) + medición de cobertura
 |---|---|---|
 | 0 | Base | Proyecto Godot, CI (tests + cobertura + exportación web), números enormes, CSV → JSON |
 | 1 | **Prototipo gris de combate** (hecho; falta probarlo jugando) | Toque, combo con decaimiento y ataque automático; enemigo que pega; 1 zona de 10 fases; 1 jefe con una mecánica y furia; loot básico; mejoras con oro; 1 Siega y Yggdrasil mínimo |
-| 2 | Bucle Diablo (en curso: hechas botín y equipo, y encantar y Sagas; faltan las invocaciones) | 6 huecos, 5 rarezas, atributos, desguace, reforja, ascenso, Salón de Sagas, primeras 2 invocaciones |
+| 2 | Bucle Diablo (hecho; falta probarlo jugando) | 6 huecos, 5 rarezas, atributos, desguace, reforja, ascenso, Salón de Sagas, primeras 2 invocaciones |
 | 3 | Acto 1 completo | 4 zonas, jefes con todas las mecánicas, el espantapájaros, progreso sin conexión, simulador de equilibrio |
 | 4 | Prueba de arte | LoRA de la arquera y el espantapájaros, esqueleto y poses, interfaz con la capa, sonido |
 | 5 | **Beta abierta** | Acto 1 pulido, guardado en la nube, anuncios opcionales, ES/EN |

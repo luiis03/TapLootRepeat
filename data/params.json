@@ -293,5 +293,75 @@
     "key": "skadi_immune_s",
     "value": 4,
     "notes": "inmunidad al hielo tras una congelación (s)"
+  },
+  {
+    "key": "ravens_hits",
+    "value": 8,
+    "notes": "picotazos de los cuervos de Odín por invocación"
+  },
+  {
+    "key": "ravens_hit_every_s",
+    "value": 0.2,
+    "notes": "segundos entre picotazos"
+  },
+  {
+    "key": "ravens_tap_mult",
+    "value": 2.5,
+    "notes": "cada picotazo = N × daño de toque"
+  },
+  {
+    "key": "ravens_cooldown_s",
+    "value": 30,
+    "notes": "recarga de los cuervos (s)"
+  },
+  {
+    "key": "wolf_duration_s",
+    "value": 6,
+    "notes": "segundos que muerde el lobo"
+  },
+  {
+    "key": "wolf_bite_every_s",
+    "value": 0.5,
+    "notes": "segundos entre mordiscos"
+  },
+  {
+    "key": "wolf_auto_mult",
+    "value": 1.5,
+    "notes": "cada mordisco = N × daño automático"
+  },
+  {
+    "key": "wolf_cooldown_s",
+    "value": 25,
+    "notes": "recarga del lobo (s)"
+  },
+  {
+    "key": "fenrir_duration_mult",
+    "value": 2,
+    "notes": "Hambre de Fenrir: el lobo dura N veces más"
+  },
+  {
+    "key": "fenrir_duration_mult_divine",
+    "value": 2.5,
+    "notes": "Hambre de Fenrir (Divino)"
+  },
+  {
+    "key": "fenrir_heal_pct",
+    "value": 20,
+    "notes": "% del daño efectivo de cada mordisco que cura a la arquera"
+  },
+  {
+    "key": "fenrir_heal_pct_divine",
+    "value": 30,
+    "notes": "Hambre de Fenrir (Divino)"
+  },
+  {
+    "key": "fenrir_heal_cap_pct",
+    "value": 2,
+    "notes": "tope de curación por mordisco (% vida máxima)"
+  },
+  {
+    "key": "fenrir_heal_cap_pct_divine",
+    "value": 3,
+    "notes": "tope de curación por mordisco (Divino)"
   }
 ]

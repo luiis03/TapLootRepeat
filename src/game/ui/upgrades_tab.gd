@@ -3,7 +3,13 @@ extends VBoxContainer
 
 signal changed
 
-const NAMES := {"tap": "Daño de toque", "auto": "Daño automático", "hp": "Vida"}
+const NAMES := {
+	"tap": "Daño de toque",
+	"auto": "Daño automático",
+	"hp": "Vida",
+	"ravens": "Cuervos de Odín",
+	"wolf": "Lobo",
+}
 
 var state: GameState
 var balance: Balance

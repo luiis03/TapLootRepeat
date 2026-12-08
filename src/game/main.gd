@@ -99,6 +99,10 @@ func _on_shield() -> void:
 	_handle(_battle.activate_shield())
 
 
+func _on_summon(kind: String) -> void:
+	_handle(_battle.summon(kind))
+
+
 func _on_bought() -> void:
 	_save.save(_state)
 	_refresh_tabs()
@@ -140,6 +144,7 @@ func _build_ui() -> void:
 	_view.size_flags_stretch_ratio = 6.0
 	_view.tapped.connect(_on_tapped)
 	_view.shield_pressed.connect(_on_shield)
+	_view.summon_pressed.connect(_on_summon)
 	root.add_child(_view)
 
 	_tabs.size_flags_vertical = SIZE_EXPAND_FILL

@@ -5,9 +5,11 @@ extends VBoxContainer
 
 signal tapped
 signal shield_pressed
+signal summon_pressed(kind: String)
 
 const ARCHER_TEX := preload("res://assets/placeholder/archer.png")
 const ENEMY_TEX := preload("res://assets/placeholder/scarecrow.png")
+const SUMMON_NAMES := {"ravens": "Cuervos", "wolf": "Lobo"}
 const LOOT_TAGS := {"equipped": " (equipado)", "stored": "", "scrapped": " (desguazado)"}
 
 var _header := Label.new()
@@ -20,6 +22,7 @@ var _enemy_label := Label.new()
 var _bell := Label.new()
 var _combo := ProgressBar.new()
 var _shield := Button.new()
+var _summons := {"ravens": Button.new(), "wolf": Button.new()}
 var _enemy_home := Vector2.ZERO
 
 
@@ -61,6 +64,12 @@ func _ready() -> void:
 	_shield.add_theme_font_size_override("font_size", 26)
 	_shield.pressed.connect(shield_pressed.emit)
 	skills.add_child(_shield)
+	for kind: String in _summons:
+		var button: Button = _summons[kind]
+		button.custom_minimum_size = Vector2(200, 80)
+		button.add_theme_font_size_override("font_size", 24)
+		button.pressed.connect(summon_pressed.emit.bind(kind))
+		skills.add_child(button)
 	add_child(skills)
 
 
@@ -83,6 +92,12 @@ func refresh(battle: Battle, state: GameState, balance: Balance) -> void:
 	var cooldown := battle.shield_cooldown
 	_shield.disabled = cooldown > 0.0
 	_shield.text = "Espíritu" if cooldown <= 0.0 else "Espíritu %.1f s" % cooldown
+	for kind: String in _summons:
+		var button: Button = _summons[kind]
+		var left := battle.summon_cooldown(kind)
+		var name: String = SUMMON_NAMES[kind]
+		button.disabled = left > 0.0
+		button.text = name if left <= 0.0 else "%s %d s" % [name, ceili(left)]
 
 
 func show_events(events: Array[Dictionary]) -> void:
@@ -104,6 +119,12 @@ func show_events(events: Array[Dictionary]) -> void:
 				var item: Item = e["item"]
 				var tag: String = LOOT_TAGS.get(e["result"], "")
 				_float_text(ItemText.title(item) + tag, ItemText.color(item), 0.4, 30)
+			"raven_hit":
+				_float_text(e["amount"].format(), Color(0.75, 0.7, 1), 0.7, 30)
+			"wolf_bite":
+				_float_text(e["amount"].format(), Color(0.9, 0.8, 0.6), 0.6, 30)
+			"summon":
+				_float_text("¡%s!" % SUMMON_NAMES[e["kind"]], Color(0.8, 0.9, 1), 0.3, 36)
 			"ullr_hit":
 				_float_text(e["amount"].format() + " ➶", Color(0.6, 1, 0.9), 0.6, 40)
 			"thor_hit":

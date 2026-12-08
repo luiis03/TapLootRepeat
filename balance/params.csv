@@ -58,3 +58,17 @@ thor_carry_pct_divine,100,Ira de Thor (Divino)
 skadi_freeze_s,2,Aliento de Skadi: segundos de congelación tras el golpe de combo
 skadi_freeze_s_divine,3,Aliento de Skadi (Divino)
 skadi_immune_s,4,inmunidad al hielo tras una congelación (s)
+ravens_hits,8,picotazos de los cuervos de Odín por invocación
+ravens_hit_every_s,0.2,segundos entre picotazos
+ravens_tap_mult,2.5,cada picotazo = N × daño de toque
+ravens_cooldown_s,30,recarga de los cuervos (s)
+wolf_duration_s,6,segundos que muerde el lobo
+wolf_bite_every_s,0.5,segundos entre mordiscos
+wolf_auto_mult,1.5,cada mordisco = N × daño automático
+wolf_cooldown_s,25,recarga del lobo (s)
+fenrir_duration_mult,2,Hambre de Fenrir: el lobo dura N veces más
+fenrir_duration_mult_divine,2.5,Hambre de Fenrir (Divino)
+fenrir_heal_pct,20,% del daño efectivo de cada mordisco que cura a la arquera
+fenrir_heal_pct_divine,30,Hambre de Fenrir (Divino)
+fenrir_heal_cap_pct,2,tope de curación por mordisco (% vida máxima)
+fenrir_heal_cap_pct_divine,3,tope de curación por mordisco (Divino)

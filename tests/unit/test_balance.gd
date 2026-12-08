@@ -40,7 +40,7 @@ func test_zone_start() -> void:
 
 
 func test_upgrades() -> void:
-	assert_eq(balance.upgrade_ids(), ["tap", "auto", "hp"] as Array[String])
+	assert_eq(balance.upgrade_ids(), ["tap", "auto", "hp", "ravens", "wolf"] as Array[String])
 	assert_almost_eq(balance.upgrade_cost("tap", 0).to_float(), 5.0, 1e-6)
 	assert_almost_eq(balance.upgrade_cost("tap", 2).to_float(), 6.6125, 1e-6)
 	assert_almost_eq(balance.upgrade_bonus("auto", 3), 6.0, 1e-9)
