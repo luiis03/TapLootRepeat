@@ -11,6 +11,10 @@ Lee antes la skill `chrome-browser` (cómo usar Claude in Chrome) y `docs/art/AR
 
 ## Reglas de seguridad (obligatorias)
 1. **Solo modos ilimitados.** Antes de cada generación, confirma en la interfaz que el modelo y el modo elegidos están incluidos en el plan ilimitado del autor. Si la web muestra un **coste en créditos** o no está claro, **para y pregunta**.
+   - Comprobado (2026-12-08), ambos sin gastar créditos:
+     - **Nano Banana Pro** con el interruptor **"Unlimited mode"** activado; el botón de generar dice **UNLIMITED**.
+     - **Higgsfield Soul 2.0**: el botón dice **"N free gens left"** (había 3000).
+   - Con el interruptor apagado, Nano Banana Pro cuesta créditos. En el selector, la etiqueta UNLIMITED marca los modelos incluidos en el plan.
 2. **Nunca compres** créditos, planes ni mejoras, ni aceptes ventanas de pago o de suscripción.
 3. **No cambies** ajustes de la cuenta, del perfil ni de privacidad, ni publiques o compartas nada en la comunidad o el feed de Higgsfield.
 4. Si aparece un inicio de sesión, un captcha o una verificación, **para**: lo resuelve el autor.

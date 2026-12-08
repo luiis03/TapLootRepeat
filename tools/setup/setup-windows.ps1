@@ -43,7 +43,8 @@ function Find-Python {
     foreach ($c in $candidates) {
         if (-not ((Has $c.exe) -or (Test-Path $c.exe))) { continue }
         $pre = $c.pre
-        $out = & $c.exe @pre -c $probe 2>$null | Select-Object -First 1
+        # sin "| Select-Object -First 1": corta la tuberia, mata el proceso y deja $LASTEXITCODE en -1
+        $out = @(& $c.exe @pre -c $probe 2>$null)[0]
         if ($LASTEXITCODE -eq 0 -and $out -and (Test-Path "$out".Trim())) { return "$out".Trim() }
     }
     return $null
