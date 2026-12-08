@@ -1,0 +1,4 @@
+id,per_level,base_cost,cost_growth
+tap,1,5,1.15
+auto,2,5,1.15
+hp,10,5,1.15

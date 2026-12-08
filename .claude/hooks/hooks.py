@@ -222,7 +222,8 @@ def cmd_stop_checks(payload: dict) -> int:
 
     problems = []
     try:
-        tests = run([godot, "--headless", "--path", ".", "-s", GUT_RUNNER, "-gexit"],
+        # tools/run_tests.py: GUT ignora en silencio los tests que no compilan
+        tests = run([sys.executable, "tools/run_tests.py", "--godot", godot],
                     timeout=TEST_TIMEOUT_S)
         if tests.returncode != 0:
             problems.append("Tests GUT fallando:\n" + tail(tests.stdout + tests.stderr))

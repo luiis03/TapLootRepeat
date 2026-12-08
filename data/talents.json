@@ -1,0 +1,17 @@
+[
+  {
+    "id": "tap",
+    "per_level": 0.1,
+    "max_level": 5
+  },
+  {
+    "id": "auto",
+    "per_level": 0.1,
+    "max_level": 5
+  },
+  {
+    "id": "gold",
+    "per_level": 0.1,
+    "max_level": 5
+  }
+]

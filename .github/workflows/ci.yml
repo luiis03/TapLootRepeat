@@ -47,8 +47,8 @@ jobs:
         run: bash tools/ci/install_godot.sh ~/godot
       - name: Importar el proyecto
         run: ~/godot/godot --headless --path . --import
-      - name: Tests (GUT)
-        run: ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+      - name: Tests (GUT; falla también si un script no compila)
+        run: python tools/run_tests.py --godot ~/godot/godot
       - name: Cobertura (mínimo 80 % en src/core y src/services)
         run: python tools/check_coverage.py --min 80 --godot ~/godot/godot
 
