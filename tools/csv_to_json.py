@@ -23,6 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INT_RE = re.compile(r"^[+-]?\d+$")
+# Códigos con ceros a la izquierda ("007") siguen siendo texto, no el número 7.
+LEADING_ZERO_RE = re.compile(r"^[+-]?0\d")
 
 
 def convert_cell(text: str):
@@ -31,6 +33,8 @@ def convert_cell(text: str):
         return None
     if value.lower() in ("true", "false"):
         return value.lower() == "true"
+    if LEADING_ZERO_RE.match(value) or "_" in value:  # float() aceptaría "1_000"
+        return value
     if INT_RE.match(value):
         return int(value)
     try:
@@ -78,6 +82,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "data")
     parser.add_argument("--check", action="store_true", help="no escribe; falla si hay diferencias")
     args = parser.parse_args(argv)
+    if not args.src.is_dir():  # si no, se borrarían todos los JSON como "huérfanos"
+        print(f"ERROR: no existe la carpeta de origen {args.src}", file=sys.stderr)
+        return 1
 
     try:
         expected = build(args.src)

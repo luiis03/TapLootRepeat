@@ -55,6 +55,10 @@ jobs:
   web:
     needs: test
     runs-on: ubuntu-latest
+    # una sola publicación a la vez en gh-pages (si no, el segundo push se rechaza)
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     permissions:
       contents: write  # publica en la rama gh-pages
     steps:
@@ -87,6 +91,7 @@ jobs:
           else
             git init -b gh-pages pages && git -C pages remote add origin "$url"
           fi
+          # shortcut: las carpetas pr-N/ no se borran al cerrar la PR; limpiarlas a mano o con un job si crecen
           if [ "$TARGET" = "." ]; then
             # main: sustituye la raíz pero conserva las carpetas de las PR
             find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name 'pr-*' -exec rm -rf {} +

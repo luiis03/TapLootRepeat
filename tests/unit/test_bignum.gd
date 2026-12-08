@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# (cada test de GUT es un método público)
 extends GutTest
 
 
@@ -130,6 +132,13 @@ func test_format_suffixes() -> void:
 
 func test_format_rounding_jumps_to_next_suffix() -> void:
 	assert_eq(_n(999999.0).format(), "1M")
+	assert_eq(_n(999.999).format(), "1K")
+	assert_eq(_n(999.999).format(true), "1e3")
+
+
+func test_zero_to_negative_power_is_error() -> void:
+	assert_true(_n(0.0).power(-1.0).is_zero())
+	assert_push_error("negativo")
 
 
 func test_format_scientific() -> void:

@@ -17,6 +17,10 @@ class ConvertCellTest(unittest.TestCase):
         self.assertEqual(csv_to_json.convert_cell("1.5e3"), 1500.0)
         self.assertEqual(csv_to_json.convert_cell("hola"), "hola")
         self.assertEqual(csv_to_json.convert_cell("nan"), "nan")
+        self.assertEqual(csv_to_json.convert_cell("007"), "007")
+        self.assertEqual(csv_to_json.convert_cell("1_000"), "1_000")
+        self.assertEqual(csv_to_json.convert_cell("0"), 0)
+        self.assertEqual(csv_to_json.convert_cell("0.5"), 0.5)
 
     def test_huge_number_stays_text_for_bignum(self):
         self.assertEqual(csv_to_json.convert_cell("2.5e1000"), "2.5e1000")
@@ -63,6 +67,13 @@ class BuildTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.write("bad.csv", text)
                 self.assertEqual(self.run_tool(), 1)
+
+    def test_missing_src_fails_without_deleting(self):
+        self.write("t.csv", "a\n1\n")
+        self.run_tool()
+        code = csv_to_json.main(["--src", str(self.src / "nope"), "--out", str(self.out)])
+        self.assertEqual(code, 1)
+        self.assertTrue((self.out / "t.json").exists())
 
     def test_check_detects_stale_and_orphan_files(self):
         self.write("t.csv", "a\n1\n")

@@ -156,7 +156,9 @@ def main(argv: list[str] | None = None) -> int:
 
     with tempfile.TemporaryDirectory(prefix="skord-cov-") as tmp:
         work = Path(tmp) / "project"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".git", "build", "export"))
+        # art/ puede pesar cientos de MB (art/incoming); Godot no carga art, docs ni .claude
+        skip = shutil.ignore_patterns(".git", "build", "export", "art", "docs", ".claude")
+        shutil.copytree(ROOT, work, ignore=skip)
         lines_by_id: dict[int, tuple[str, int]] = {}
         totals: dict[str, int] = {}
         for folder in MEASURED_DIRS:
@@ -186,8 +188,8 @@ def main(argv: list[str] | None = None) -> int:
         hits_file = helper / "hits.json"
         if run.returncode != 0 or not hits_file.is_file():
             print((run.stdout + run.stderr)[-4000:])
-            print("ERROR: los tests fallan con el código instrumentado; no hay cobertura.",
-                  file=sys.stderr)
+            print("ERROR: GUT terminó con error (salida arriba); sin tests en verde no hay "
+                  "cobertura.", file=sys.stderr)
             return 1
         hit_ids = {int(i) for i in json.loads(hits_file.read_text(encoding="utf-8"))}
 

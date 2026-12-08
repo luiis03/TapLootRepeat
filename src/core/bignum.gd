@@ -93,6 +93,9 @@ func power(p: float) -> BigNum:
 		push_error("BigNum.power: base negativa")
 		return BigNum.new()
 	if is_zero():
+		if p < 0.0:
+			push_error("BigNum.power: cero elevado a un exponente negativo")
+			return BigNum.new()
 		return BigNum.new(0.0 if p > 0.0 else 1.0, 0)
 	return BigNum.from_log10(log10() * p)
 
@@ -139,8 +142,9 @@ func format(scientific: bool = false, decimals: int = 2) -> String:
 		return "0"
 	var sign_text := "-" if is_negative() else ""
 	var abs_value := BigNum.new(absf(mantissa), exponent)
-	if abs_value.exponent < 3:
-		return sign_text + _trim(snappedf(abs_value.to_float(), pow(10.0, -decimals)), decimals)
+	var small := snappedf(abs_value.to_float(), pow(10.0, -decimals))
+	if abs_value.exponent < 3 and small < 1000.0:  # 999.999 redondea a 1000: va a "1K"
+		return sign_text + _trim(small, decimals)
 	if scientific:
 		return sign_text + abs_value._format_scientific(decimals)
 	var tier := abs_value.exponent / 3
