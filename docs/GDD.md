@@ -122,7 +122,7 @@
   - Esqueleto 2D sutil para el reposo (respiración, capa y trenza al viento).
   - 2–4 poses pintadas por ataque, con zoom de cámara, destellos y partículas de pincel.
 - **Producción: generación por IA.**
-  - **Coherencia:** hoja de personaje (frente, perfil, poses) generada desde el concepto y **LoRA** entrenado de la arquera, de cada jefe y del estilo de brocha.
+  - **Coherencia:** hoja de personaje (frente, perfil, poses) generada desde el concepto y **personaje entrenado en Higgsfield (Soul)** para la arquera y los jefes. Los escenarios se hacen en **Midjourney** con referencias de estilo. Ver [`TOOLING.md`](TOOLING.md).
   - Las poses se generan con las piezas separables (brazos, capa, trenza) para montar el esqueleto.
 - **Composición:** arquera a la izquierda y enemigo a la derecha, de cuerpo entero, en el ~60 % superior de la pantalla.
 
