@@ -30,7 +30,7 @@ def run(godot: str, project: Path, extra: list[str], timeout: int = 600) -> tupl
         [godot, "--headless", "--path", str(project), "-s", "addons/gut/gut_cmdln.gd", "-gexit",
          *extra],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
-    output = result.stdout + result.stderr
+    output = result.stderr + result.stdout  # el resumen de GUT (stdout) queda al final
     errors = script_errors(output)
     if errors:
         output += "\nERROR: hay scripts que no compilan (GUT los ignora):\n" + "\n".join(errors)
