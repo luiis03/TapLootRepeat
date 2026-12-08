@@ -34,7 +34,12 @@ func refresh() -> void:
 		var button: Button = _buttons[id]
 		button.text = (
 			"%s  nv %d (+%s)   ·   %s oro"
-			% [NAMES.get(id, id), level, str(balance.upgrade_bonus(id, level)), cost.format()]
+			% [
+				NAMES.get(id, id),
+				level,
+				BigNum.from_float(balance.upgrade_bonus(id, level)).format(),
+				cost.format()
+			]
 		)
 		button.disabled = state.gold.is_less_than(cost)
 
