@@ -17,6 +17,15 @@ var enemies_total := 0
 var is_boss := false
 ## Barra de combo de 0 a 1.
 var combo := 0.0
+var fury_level := 0
+## Segundos que quedan de aviso de campana; -1 si no hay aviso.
+var bell_time_left: float:
+	get:
+		return _warning_ticks * _tick_s if _warning_ticks > 0 else -1.0
+## Segundos que le quedan al espíritu protector para volver a estar listo.
+var shield_cooldown: float:
+	get:
+		return _shield_ticks * _tick_s
 
 var _state: GameState
 var _balance: Balance
@@ -28,6 +37,11 @@ var _auto_ticks := 0
 var _enemy_attack_ticks := 0
 var _ticks_since_tap := 0
 var _combo_taps := 0.0
+var _boss_ticks := 0
+var _bell_ticks := 0
+var _warning_ticks := 0
+var _shield_ticks := 0
+var _shield_up := false
 
 
 func _init(state: GameState, balance: Balance, rng: RandomNumberGenerator) -> void:
@@ -47,6 +61,7 @@ func tick() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	_regenerate()
 	_decay_combo()
+	_shield_ticks = maxi(0, _shield_ticks - 1)
 	if _mode == Mode.SPAWNING:
 		_spawn_ticks_left -= 1
 		if _spawn_ticks_left <= 0:
@@ -58,6 +73,8 @@ func tick() -> Array[Dictionary]:
 		var amount := ArcherStats.auto_damage(_state, _balance)
 		events.append({"type": "auto_hit", "amount": amount})
 		_damage_enemy(amount, events)
+	if has_enemy() and is_boss:
+		_boss_turn(events)
 	if has_enemy():
 		_enemy_turn(events)
 	return events
@@ -81,6 +98,18 @@ func tap() -> Array[Dictionary]:
 	return events
 
 
+## Espíritu protector: dentro del aviso de campana bloquea el golpe; fuera, se gasta.
+## Mientras recarga no hace nada.
+func activate_shield() -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	if _shield_ticks > 0:
+		return events
+	_shield_ticks = _ticks("shield_cooldown_s")
+	_shield_up = _warning_ticks > 0
+	events.append({"type": "shield", "ok": _shield_up})
+	return events
+
+
 ## Segundos de un parámetro convertidos a pasos enteros.
 func _ticks(key: String) -> int:
 	return maxi(1, roundi(_balance.param(key) / _tick_s))
@@ -90,7 +119,16 @@ func _start_phase() -> void:
 	enemy_index = 0
 	enemies_total = _balance.enemies_in_phase(_state.phase)
 	is_boss = false
+	_reset_boss()
 	_begin_spawn()
+
+
+func _reset_boss() -> void:
+	_boss_ticks = 0
+	_bell_ticks = 0
+	_warning_ticks = 0
+	_shield_up = false
+	fury_level = 0
 
 
 func _begin_spawn() -> void:
@@ -98,20 +136,60 @@ func _begin_spawn() -> void:
 	_spawn_ticks_left = _ticks("spawn_gap_s")
 
 
-func _spawn_enemy(_events: Array[Dictionary]) -> void:
+func _spawn_enemy(events: Array[Dictionary]) -> void:
 	_mode = Mode.FIGHTING
-	_auto_ticks = 0
 	_enemy_attack_ticks = 0
-	enemy_max_hp = _balance.enemy_hp(_state.phase)
+	if is_boss:
+		_reset_boss()
+		enemy_max_hp = _balance.boss_hp(_state.phase)
+		events.append({"type": "boss_spawned"})
+	else:
+		enemy_max_hp = _balance.enemy_hp(_state.phase)
 	enemy_hp = enemy_max_hp
+
+
+## Campana (aviso y golpe fuerte) y furia del jefe.
+func _boss_turn(events: Array[Dictionary]) -> void:
+	_boss_ticks += 1
+	var fury_start := _ticks("fury_start_s")
+	if _boss_ticks >= fury_start:
+		var level := 1 + (_boss_ticks - fury_start) / _ticks("fury_step_s")
+		if level != fury_level:
+			fury_level = level
+			events.append({"type": "fury", "level": level})
+	if _warning_ticks > 0:
+		_warning_ticks -= 1
+		if _warning_ticks == 0:
+			_resolve_bell(events)
+	_bell_ticks += 1
+	if _bell_ticks >= _ticks("bell_interval_s"):
+		_bell_ticks = 0
+		_warning_ticks = _ticks("bell_warning_s")
+		_shield_up = false
+		events.append({"type": "bell"})
+
+
+func _resolve_bell(events: Array[Dictionary]) -> void:
+	if _shield_up:
+		_shield_up = false
+		events.append({"type": "blocked"})
+		return
+	var max_hp := ArcherStats.max_hp(_state, _balance)
+	var amount := max_hp.mul(BigNum.from_float(_balance.param("bell_hit_pct") / 100.0))
+	events.append({"type": "bell_hit", "amount": amount})
+	_damage_archer(amount, events)
 
 
 func _enemy_turn(events: Array[Dictionary]) -> void:
 	_enemy_attack_ticks += 1
-	if _enemy_attack_ticks < _ticks("enemy_attack_interval_s"):
+	var interval := _balance.param("enemy_attack_interval_s")
+	interval *= pow(_balance.param("fury_interval_mult"), fury_level)
+	if _enemy_attack_ticks < maxi(1, roundi(interval / _tick_s)):
 		return
 	_enemy_attack_ticks = 0
 	var amount := _balance.enemy_damage(_state.phase)
+	if fury_level > 0:
+		amount = amount.mul(BigNum.from_float(pow(_balance.param("fury_damage_mult"), fury_level)))
 	events.append({"type": "archer_hit", "amount": amount})
 	_damage_archer(amount, events)
 
@@ -142,9 +220,10 @@ func _on_enemy_killed(events: Array[Dictionary]) -> void:
 			_state.bow_pct = pct
 		events.append({"type": "loot", "pct": pct, "equipped": equipped})
 	enemy_index += 1
-	if enemy_index >= enemies_total:
+	if is_boss or (enemy_index >= enemies_total and not _balance.is_boss_phase(phase)):
 		_advance_phase(events)
 	else:
+		is_boss = enemy_index >= enemies_total
 		_begin_spawn()
 
 
