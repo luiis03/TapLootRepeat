@@ -1,7 +1,7 @@
 class_name Battle
 extends RefCounted
 ## Combate en pasos fijos. No conoce la pantalla: cada llamada devuelve una lista de eventos
-## ({"type": ..., ...}) que la presentación dibuja. Modifica el GameState (fase, oro, arco).
+## ({"type": ..., ...}) que la presentación dibuja. Modifica el GameState (fase, oro, equipo).
 ##
 ## Los tiempos se cuentan en pasos enteros (no en segundos) para que el resultado sea exacto
 ## y el mismo en el juego, en los tests y en el simulador.
@@ -30,10 +30,15 @@ var shield_cooldown: float:
 var _state: GameState
 var _balance: Balance
 var _rng: RandomNumberGenerator
+## Críticos y esquivas: generador aparte para que el número de toques no cambie el loot.
+var _crit_rng := RandomNumberGenerator.new()
 var _mode := Mode.SPAWNING
 var _tick_s: float
 var _spawn_ticks_left := 0
-var _auto_ticks := 0
+## Progreso del ataque automático en diezmilésimas de paso (la velocidad de ataque suma más).
+var _auto_progress := 0
+## Curación por robo de vida ya hecha en este paso (tiene tope).
+var _leech_this_tick := 0.0
 var _enemy_attack_ticks := 0
 var _ticks_since_tap := 0
 var _combo_taps := 0.0
@@ -48,6 +53,7 @@ func _init(state: GameState, balance: Balance, rng: RandomNumberGenerator) -> vo
 	_state = state
 	_balance = balance
 	_rng = rng
+	_crit_rng.seed = hash("crit:%d" % state.rng_seed)
 	_tick_s = balance.param("tick_s")
 	archer_hp = ArcherStats.max_hp(state, balance)
 	_start_phase()
@@ -59,6 +65,7 @@ func has_enemy() -> bool:
 
 func tick() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	_leech_this_tick = 0.0
 	_regenerate()
 	_decay_combo()
 	_shield_ticks = maxi(0, _shield_ticks - 1)
@@ -67,12 +74,11 @@ func tick() -> Array[Dictionary]:
 		if _spawn_ticks_left <= 0:
 			_spawn_enemy(events)
 		return events
-	_auto_ticks += 1
-	if _auto_ticks >= _ticks("auto_interval_s"):
-		_auto_ticks = 0
-		var amount := ArcherStats.auto_damage(_state, _balance)
-		events.append({"type": "auto_hit", "amount": amount})
-		_damage_enemy(amount, events)
+	_auto_progress += 10000 + roundi(ArcherStats.stat(_state, _balance, "atk_speed") * 100.0)
+	var period := _ticks("auto_interval_s") * 10000
+	if _auto_progress >= period:
+		_auto_progress -= period
+		_strike("auto_hit", ArcherStats.auto_damage(_state, _balance), events)
 	if has_enemy() and is_boss:
 		_boss_turn(events)
 	if has_enemy():
@@ -85,15 +91,13 @@ func tap() -> Array[Dictionary]:
 	if not has_enemy():
 		return events
 	_ticks_since_tap = 0
-	var amount := ArcherStats.tap_damage(_state, _balance)
-	events.append({"type": "tap_hit", "amount": amount})
+	var base := ArcherStats.tap_damage(_state, _balance)
 	_combo_taps += 1.0
-	_damage_enemy(amount, events)
+	_strike("tap_hit", base, events)
 	if has_enemy() and _combo_taps >= _balance.param("combo_taps"):
 		_combo_taps = 0.0
-		var strong := amount.mul(BigNum.from_float(_balance.param("combo_multiplier")))
-		events.append({"type": "combo_hit", "amount": strong})
-		_damage_enemy(strong, events)
+		var strong := base.mul(BigNum.from_float(_balance.param("combo_multiplier")))
+		_strike("combo_hit", strong, events)
 	_update_combo()
 	return events
 
@@ -187,11 +191,49 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 	if _enemy_attack_ticks < maxi(1, roundi(interval / _tick_s)):
 		return
 	_enemy_attack_ticks = 0
-	var amount := _balance.enemy_damage(_state.phase)
+	if _crit_rng.randf() < ArcherStats.stat(_state, _balance, "dodge") / 100.0:
+		events.append({"type": "dodged"})
+		return
+	var mult := 1.0 - ArcherStats.armor_reduction(_state, _balance, _state.phase)
 	if fury_level > 0:
-		amount = amount.mul(BigNum.from_float(pow(_balance.param("fury_damage_mult"), fury_level)))
+		mult *= pow(_balance.param("fury_damage_mult"), fury_level)
+	var amount := _balance.enemy_damage(_state.phase).mul(BigNum.from_float(mult))
 	events.append({"type": "archer_hit", "amount": amount})
 	_damage_archer(amount, events)
+
+
+## Golpe de la arquera: crítico, daño a jefes y robo de vida.
+func _strike(type: String, base: BigNum, events: Array[Dictionary]) -> void:
+	var mult := 1.0
+	var crit := _crit_rng.randf() < ArcherStats.stat(_state, _balance, "crit_chance") / 100.0
+	if crit:
+		mult *= ArcherStats.crit_mult(_state, _balance)
+	if is_boss:
+		mult *= 1.0 + ArcherStats.stat(_state, _balance, "boss_dmg") / 100.0
+	var amount := base.mul(BigNum.from_float(mult)) if mult != 1.0 else base
+	events.append({"type": type, "amount": amount, "crit": crit})
+	_leech(amount)
+	_damage_enemy(amount, events)
+
+
+## Cura un % del daño que de verdad entra (no el sobrante), con tope por paso.
+func _leech(amount: BigNum) -> void:
+	var pct := ArcherStats.stat(_state, _balance, "leech")
+	if pct <= 0.0:
+		return
+	var max_hp := ArcherStats.max_hp(_state, _balance)
+	var dealt := enemy_hp if amount.is_greater_than(enemy_hp) else amount
+	var cap := max_hp.mul(BigNum.from_float(_balance.param("leech_cap_pct_per_tick") / 100.0))
+	var room := cap.sub(BigNum.from_float(_leech_this_tick))
+	var heal := dealt.mul(BigNum.from_float(pct / 100.0))
+	if heal.is_greater_than(room):
+		heal = room
+	if not heal.is_greater_than(BigNum.new()):
+		return
+	_leech_this_tick += heal.to_float()
+	archer_hp = archer_hp.add(heal)
+	if archer_hp.is_greater_than(max_hp):
+		archer_hp = max_hp
 
 
 func _damage_enemy(amount: BigNum, events: Array[Dictionary]) -> void:
@@ -213,12 +255,17 @@ func _on_enemy_killed(events: Array[Dictionary]) -> void:
 	gold = gold.mul(BigNum.from_float(ArcherStats.gold_mult(_state, _balance)))
 	_state.gold = _state.gold.add(gold)
 	events.append({"type": "enemy_killed", "gold": gold})
-	var pct := Loot.roll(_balance, _rng, phase, is_boss)
-	if pct >= 0.0:
-		var equipped := pct > _state.bow_pct
-		if equipped:
-			_state.bow_pct = pct
-		events.append({"type": "loot", "pct": pct, "equipped": equipped})
+	var items: Array[Item] = []
+	if is_boss:
+		items = Loot.roll_boss(_balance, _rng, _state)
+	else:
+		var find := ArcherStats.stat(_state, _balance, "find_pct")
+		var item := Loot.roll_enemy(_balance, _rng, phase, find)
+		if item != null:
+			items.append(item)
+	for item in items:
+		var result := Inventory.receive(_state, _balance, item)
+		events.append({"type": "loot", "item": item, "result": result})
 	enemy_index += 1
 	if is_boss or (enemy_index >= enemies_total and not _balance.is_boss_phase(phase)):
 		_advance_phase(events)
@@ -247,7 +294,8 @@ func _on_death(events: Array[Dictionary]) -> void:
 
 func _regenerate() -> void:
 	var max_hp := ArcherStats.max_hp(_state, _balance)
-	var regen := max_hp.mul(BigNum.from_float(_balance.param("regen_pct_per_s") / 100.0 * _tick_s))
+	var pct := _balance.param("regen_pct_per_s") + ArcherStats.stat(_state, _balance, "regen")
+	var regen := max_hp.mul(BigNum.from_float(pct / 100.0 * _tick_s))
 	archer_hp = archer_hp.add(regen)
 	if archer_hp.is_greater_than(max_hp):
 		archer_hp = max_hp

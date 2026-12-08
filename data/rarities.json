@@ -1,0 +1,67 @@
+[
+  {
+    "id": "tosco",
+    "enemy_weight": 70,
+    "boss_weight": 0,
+    "phase_scaled": false,
+    "stats_min": 1,
+    "stats_max": 2,
+    "quality": 1.0,
+    "shard": 1,
+    "vein": 0,
+    "dust": 0,
+    "notes": "1-2 atributos"
+  },
+  {
+    "id": "tallado",
+    "enemy_weight": 25,
+    "boss_weight": 72,
+    "phase_scaled": false,
+    "stats_min": 3,
+    "stats_max": 3,
+    "quality": 1.15,
+    "shard": 1,
+    "vein": 1,
+    "dust": 0,
+    "notes": "3 atributos; suelo de los jefes"
+  },
+  {
+    "id": "runico",
+    "enemy_weight": 4.5,
+    "boss_weight": 25,
+    "phase_scaled": true,
+    "stats_min": 4,
+    "stats_max": 4,
+    "quality": 1.3,
+    "shard": 0,
+    "vein": 2,
+    "dust": 1,
+    "notes": "4 atributos"
+  },
+  {
+    "id": "saga",
+    "enemy_weight": 0.5,
+    "boss_weight": 3,
+    "phase_scaled": true,
+    "stats_min": 4,
+    "stats_max": 4,
+    "quality": 1.5,
+    "shard": 0,
+    "vein": 0,
+    "dust": 3,
+    "notes": "4 atributos + efecto único"
+  },
+  {
+    "id": "divino",
+    "enemy_weight": 0,
+    "boss_weight": 0,
+    "phase_scaled": true,
+    "stats_min": 4,
+    "stats_max": 4,
+    "quality": 1.75,
+    "shard": 0,
+    "vein": 0,
+    "dust": 5,
+    "notes": "bloqueado hasta el Solsticio (peso 0)"
+  }
+]

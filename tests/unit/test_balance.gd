@@ -58,3 +58,28 @@ func test_unknown_keys_are_errors() -> void:
 	assert_eq(balance.param("nope"), 0.0)
 	assert_eq(balance.upgrade_bonus("nope", 1), 0.0)
 	assert_push_error_count(2)
+
+
+func test_rarities_in_order_with_quality() -> void:
+	assert_eq(balance.rarity_ids(), ["tosco", "tallado", "runico", "saga", "divino"])
+	assert_almost_eq(balance.rarity("runico")["quality"], 1.3, 1e-9)
+	assert_eq(balance.rarity_index("saga"), 3)
+
+
+func test_stats_by_slot_follow_affinity() -> void:
+	assert_eq(
+		balance.stat_ids_for_slot("amulet"),
+		["crit_dmg", "boss_dmg", "hp_pct", "gold_pct", "find_pct", "seeds_pct"]
+	)
+	assert_false(balance.stat_ids_for_slot("bow").has("seeds_pct"))
+	assert_eq(balance.slot_ids(), ["bow", "hood", "cape", "bracers", "boots", "amulet"])
+
+
+func test_stat_cap_zero_means_none() -> void:
+	assert_eq(balance.stat_cap("crit_chance"), 50.0)
+	assert_eq(balance.stat_cap("tap_pct"), INF)
+
+
+func test_stat_level_scaling() -> void:
+	assert_almost_eq(balance.stat_level_mult("tap_pct", 11), 3.0, 1e-9)
+	assert_almost_eq(balance.stat_level_mult("dodge", 11), 1.0, 1e-9)

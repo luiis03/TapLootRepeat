@@ -14,12 +14,14 @@ var _step: FixedStep
 var _view: BattleView
 var _tabs := TabContainer.new()
 var _upgrades: UpgradesTab
+var _gear_dirty := true
 var _equipment: EquipmentTab
 var _talents: TalentsTab
 
 
 func _ready() -> void:
 	_state = _save.load_state()
+	Inventory.drop_unknown(_state, _balance)
 	_rng.seed = _state.rng_seed
 	_step = FixedStep.new(_balance.param("tick_s"))
 	_build_ui()
@@ -41,24 +43,33 @@ func _notification(what: int) -> void:
 			_save.save(_state)
 
 
-## Pasa los eventos a la vista y guarda en los momentos clave. Devuelve si cambió el oro o el arco.
+## Pasa los eventos a la vista y guarda (una vez) en los momentos clave. Devuelve si cambió el
+## oro; si cambió el equipo lo marca para reconstruir la pestaña Equipo solo entonces.
 func _handle(events: Array[Dictionary]) -> bool:
 	if events.is_empty():
 		return false
 	_view.show_events(events)
 	var dirty := false
+	var needs_save := false
 	for e in events:
 		match e["type"]:
 			"phase_cleared", "death":
-				_save.save(_state)
+				needs_save = true
 				dirty = true
-			"enemy_killed", "loot":
+			"enemy_killed":
 				dirty = true
+			"loot":
+				needs_save = true
+				_gear_dirty = true
+				dirty = true
+	if needs_save:
+		_save.save(_state)
 	return dirty
 
 
 func _new_battle() -> void:
 	_battle = Battle.new(_state, _balance, _rng)
+	_gear_dirty = true
 	_refresh_tabs()
 
 
@@ -76,6 +87,11 @@ func _on_bought() -> void:
 	_refresh_tabs()
 
 
+func _on_gear_changed() -> void:
+	_gear_dirty = true
+	_on_bought()
+
+
 func _on_harvested() -> void:
 	_save.save(_state)
 	_new_battle()
@@ -83,7 +99,10 @@ func _on_harvested() -> void:
 
 func _refresh_tabs() -> void:
 	_upgrades.refresh()
-	_equipment.refresh()
+	# reconstruir el inventario en cada muerte se comería los toques en Equipar/Desguazar
+	if _gear_dirty:
+		_gear_dirty = false
+		_equipment.refresh()
 	_talents.refresh()
 
 
@@ -105,6 +124,7 @@ func _build_ui() -> void:
 	_upgrades = _add_tab(UpgradesTab.new(), "Mejoras")
 	_upgrades.changed.connect(_on_bought)
 	_equipment = _add_tab(EquipmentTab.new(), "Equipo")
+	_equipment.changed.connect(_on_gear_changed)
 	_add_tab(VBoxContainer.new(), "Herrería")
 	_talents = _add_tab(TalentsTab.new(), "Yggdrasil")
 	_talents.changed.connect(_on_bought)

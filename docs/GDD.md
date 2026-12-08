@@ -209,7 +209,7 @@ tests/                # tests unitarios (GUT) + medición de cobertura
 |---|---|---|
 | 0 | Base | Proyecto Godot, CI (tests + cobertura + exportación web), números enormes, CSV → JSON |
 | 1 | **Prototipo gris de combate** (hecho; falta probarlo jugando) | Toque, combo con decaimiento y ataque automático; enemigo que pega; 1 zona de 10 fases; 1 jefe con una mecánica y furia; loot básico; mejoras con oro; 1 Siega y Yggdrasil mínimo |
-| 2 | Bucle Diablo | 6 huecos, 5 rarezas, atributos, desguace, reforja, ascenso, Salón de Sagas, primeras 2 invocaciones |
+| 2 | Bucle Diablo (en curso: PR 1 de 3, botín y equipo) | 6 huecos, 5 rarezas, atributos, desguace, reforja, ascenso, Salón de Sagas, primeras 2 invocaciones |
 | 3 | Acto 1 completo | 4 zonas, jefes con todas las mecánicas, el espantapájaros, progreso sin conexión, simulador de equilibrio |
 | 4 | Prueba de arte | LoRA de la arquera y el espantapájaros, esqueleto y poses, interfaz con la capa, sonido |
 | 5 | **Beta abierta** | Acto 1 pulido, guardado en la nube, anuncios opcionales, ES/EN |
@@ -231,8 +231,19 @@ Los valores viven en `balance/*.csv` (fuente de verdad); aquí solo la forma de 
 | Loot (arco) | 8 % por enemigo (jefe siempre); (5–15) % × (1 + 0,2·(fase − 1)) | `params.csv` (`loot_*`) |
 | Semillas de la Siega | ⌊fase_máx_ciclo² / 10⌋ | código (`Balance.seeds_for`) |
 
+## Decisiones del hito 2
+Detalle completo, fórmulas y valores en `docs/superpowers/specs/2026-12-08-hito-2-bucle-diablo-design.md`; los números viven en `balance/rarities.csv`, `balance/stats.csv` y `params.csv`.
+- **Primeras invocaciones:** cuervos de Odín (ráfaga, escalan con el toque) y lobo (sostenido, escala con el automático).
+- **Efectos Saga del hito 2:** Flecha de Ullr, Ira de Thor, Aliento de Skadi y Hambre de Fenrir; Divino es la versión ampliada.
+- **Salón de Sagas:** +5 % de daño por cada Saga distinta (+10 % Divino); en la Siega se puede empezar con una copia de nivel 1.
+- **Divino:** programado pero bloqueado hasta el Solsticio.
+- **Atributos:** cada hueco tiene su lista. El hallazgo solo sube la probabilidad de caída (tope 20 %). Topes: crítico 50 %, velocidad +100 %, esquiva 40 %, armadura 75 % de reducción.
+- **Armadura:** reducción `a/(1+a)`, con `a` relativo a la fase en que cayó la pieza; el equipo viejo pierde valor al avanzar.
+- **Jefes:** sueltan 1–3 objetos desde Tallado; el primer jefe garantiza un Rúnico, y tras 12 jefes sin Saga llega una.
+- **Desguace:** da Astillas, Vetas y Polvo rúnico (no oro). El ascenso llega solo hasta Rúnico. Los materiales se pierden en la Siega.
+
 ## Pendientes / próximas preguntas
 - Fórmulas de defensa y curvas de economía a largo plazo (más allá del prototipo).
-- Catálogo de efectos Saga y de conjuntos.
+- Catálogo de efectos Saga más allá de los 4 del hito 2, y conjuntos.
 - Catálogo de jefes por acto y diseño detallado de sus mecánicas.
 - Nombres y efectos concretos de los espíritus invocables.

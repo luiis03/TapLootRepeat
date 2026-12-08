@@ -30,10 +30,14 @@ static func can_harvest(state: GameState) -> bool:
 
 
 static func harvest_preview(state: GameState, balance: Balance) -> int:
-	return balance.seeds_for(state.max_phase_cycle) if can_harvest(state) else 0
+	if not can_harvest(state):
+		return 0
+	var bonus := 1.0 + ArcherStats.stat(state, balance, "seeds_pct") / 100.0
+	return int(balance.seeds_for(state.max_phase_cycle) * bonus)
 
 
-## La Siega: suma Semillas y empieza un ciclo nuevo. Conserva Semillas, talentos y récord.
+## La Siega: suma Semillas y empieza un ciclo nuevo. Se pierden oro, mejoras, equipo, inventario
+## y materiales; se conservan Semillas, talentos, récord y la protección de Saga.
 static func harvest(state: GameState, balance: Balance) -> int:
 	var seeds := harvest_preview(state, balance)
 	if seeds == 0:
@@ -44,5 +48,7 @@ static func harvest(state: GameState, balance: Balance) -> int:
 	state.max_phase_cycle = 1
 	state.gold = BigNum.new()
 	state.upgrades = {}
-	state.bow_pct = 0.0
+	state.equipped = {}
+	state.inventory.clear()
+	state.materials = {}
 	return seeds
