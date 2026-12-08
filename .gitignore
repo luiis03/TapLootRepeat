@@ -1,0 +1,27 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_presets.cfg.local
+
+# Builds
+/build/
+/export/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Arte recién descargado y sin revisar (se mueve a art/approved/ al elegirlo)
+/art/incoming/
+
+# Claude Code (ajustes personales)
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*

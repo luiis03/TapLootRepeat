@@ -1,0 +1,50 @@
+# Skörd: An Idle Saga — instrucciones para Claude
+
+Juego para **móvil en vertical**: un "tap to riches" con loot estilo Diablo y reinicios idle, en un mundo de **folklore nórdico** pintado a brocha. Motor **Godot 4.7.2**, lenguaje **GDScript**. El autor **dirige y supervisa** (no programa); **Claude escribe el código y lo explica**.
+
+## Lee primero
+- `docs/GDD.md`: todas las decisiones de diseño. **Son decisiones cerradas:** no las cambies por tu cuenta; si algo choca, pregunta.
+- `docs/TOOLING.md`: herramientas, plugins, skills, hooks y flujo de arte.
+- `docs/SETUP-PC.md`: instalación del entorno en el PC del autor (Windows).
+- `docs/art/concepto-maestro.png`: concepto de arte maestro.
+
+## Cómo trabajar con el autor
+- Habla y escribe la documentación en **español**. El código, los identificadores y los commits pueden ir en inglés.
+- Para decisiones de diseño, pregunta **de una en una con diálogo de opciones** (AskUserQuestion), con tu recomendación marcada. El autor prefiere elegir a leer listas largas.
+- Pasa cada decisión nueva al GDD (o al documento correspondiente) en la misma rama.
+
+## Flujo de desarrollo
+- **Una PR por funcionalidad.** La descripción va en español: qué hace, cómo probarlo (enlace a la versión web en GitHub Pages) y el resumen de la revisión.
+- Antes de abrir la PR: tests en verde, **cobertura ≥ 80 %** en `src/core/` y `src/services/`, gdlint limpio y revisión con el plugin `code-review`.
+- Las tareas e hitos van como **issues y milestones de GitHub**.
+
+## Arquitectura (resumen; detalle en GDD §10)
+- `src/core/`: lógica pura sin nodos ni dibujo. 100 % testeable. La usan el juego y el simulador.
+- `src/game/`: escenas y presentación. `src/services/`: guardado, nube, anuncios, vibración. `src/i18n/`: ES/EN.
+- **Pasos de tiempo fijos:** el juego en vivo, el progreso sin conexión y el simulador dan el mismo resultado.
+- **Números enormes** (más de 1e308) con la clase propia `src/core/bignum.gd`.
+- **Datos:** `balance/*.csv` (fuente de verdad) → `tools/csv_to_json.py` → `data/*.json`. **Nunca edites `data/*.json` a mano** (un hook lo bloquea).
+- **Addons mínimos y justificados.** De momento solo GUT; AdMob y Play Games/Game Center llegan en la beta. No modifiques `addons/` (un hook lo bloquea).
+
+## Privacidad (requisito del autor)
+Se recogen los **datos mínimos**: solo el nombre de usuario (el que el jugador pone a la arquera) para las clasificaciones. Sin analítica invasiva. Los anuncios van en modo **no personalizado**. Cualquier dato nuevo requiere aprobación explícita del autor.
+
+## Herramientas de Claude en este repo
+- **Plugins** (se activan desde `.claude/settings.json`): `godot-prompter` (conocimiento de Godot) y `code-review`.
+- **Agentes:** `economy-designer`, `systems-designer`, `art-director`.
+- **Skills:** `/balance-check`, `/art-bible`, `/higgsfield-chrome`.
+- **Hooks:**
+  - Al iniciar sesión, comprueba el entorno.
+  - Bloquea la edición de los datos generados y de los addons.
+  - Ejecuta gdformat y gdlint al editar un `.gd`.
+  - Antes de terminar, si cambió algún `.gd`, ejecuta los tests y la cobertura.
+- **Arte:**
+  - Higgsfield (personajes, con **Soul**) y Midjourney (escenarios, con `--sref`), manejados con **Claude in Chrome** en el navegador del autor y en su **plan ilimitado**.
+  - **Nunca gastes créditos ni compres nada:** sigue la skill `higgsfield-chrome`.
+- **Conectores:** Google Sheets (tablas de balance) y GitHub.
+
+## Estado actual
+- [x] Diseño (GDD) y herramientas definidas.
+- [ ] **Siguiente: hito 0.** Proyecto Godot, GUT, gdtoolkit, CI (lint + tests + cobertura + exportación web a GitHub Pages), `bignum.gd` y `csv_to_json.py`. Hay que validar cómo medir la cobertura en GDScript.
+- [ ] Hito 1: prototipo gris de combate (ver GDD §11).
+- [ ] En paralelo al hito 1: `/art-bible` y el primer Soul de la arquera.

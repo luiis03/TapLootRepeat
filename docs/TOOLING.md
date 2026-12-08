@@ -6,9 +6,9 @@
 
 | Área | Herramienta | Notas |
 |---|---|---|
-| Motor | **Godot 4.x**: la última estable al empezar, **fijada** | Fijada en el repo y en CI. Solo se actualiza con una PR dedicada |
+| Motor | **Godot 4.7.2** (la última estable en diciembre de 2026), **fijada** | Fijada en el repo y en CI. Solo se actualiza con una PR dedicada |
 | Lenguaje | **GDScript** con tipado estático | |
-| Tests | **GUT** (Godot Unit Test) | Se ejecuta sin interfaz gráfica en CI. **Cobertura mínima: 80 %** sobre `src/core/` y `src/services/`. Cómo medirla en GDScript se valida en el hito 0 (no hay una herramienta tan madura como en otros lenguajes) |
+| Tests | **GUT 9.7.x** (Godot Unit Test) | Se ejecuta sin interfaz gráfica en CI. **Cobertura mínima: 80 %** sobre `src/core/` y `src/services/`. Cómo medirla en GDScript se valida en el hito 0 (no hay una herramienta tan madura como en otros lenguajes) |
 | Estilo | **gdtoolkit**: `gdformat` + `gdlint` | En CI y en hooks |
 | CI | **GitHub Actions** | Lint → tests + cobertura → exportación web |
 | Versiones de prueba | **GitHub Pages** | URL fija para `main` y una URL por PR |
@@ -59,14 +59,9 @@ Fuentes revisadas en GitHub (todas con licencia MIT):
 
 ## 6. Flujo de arte
 
-- **Personajes recurrentes** (arquera, espantapájaros, jefes): **Higgsfield**, con entrenamiento de personaje (**Soul**) para la coherencia. Sustituye al LoRA del GDD.
-- **Escenarios y fondos:** **Midjourney**, con referencias de estilo (`--sref`).
-- **Arte de interfaz:** por decidir (probablemente Higgsfield o Midjourney con la capa de la arquera como referencia).
-- **Quién genera:** pendiente (ver más abajo).
-- **Después de generar:** Claude recorta, separa las piezas para el esqueleto, nombra e integra en Godot siguiendo la **biblia de arte** (`art-bible`).
-
-### Pendiente: usar Higgsfield desde el navegador
-Desde esta sesión en la nube, Claude **no puede manejar el navegador del autor**. Opciones:
-1. Abrir una sesión en la **app de escritorio de Claude con Claude in Chrome**: Claude maneja la web de Higgsfield (ilimitado) en el navegador del autor.
-2. Usar el **conector de Higgsfield** desde aquí, gastando créditos.
-3. Claude prepara los prompts exactos y el autor los genera en el navegador y sube las imágenes.
+- **Dónde se trabaja:** en el **PC del autor (Windows)**, con Claude Code y **Claude in Chrome**. Claude maneja la web de Higgsfield y Midjourney con la sesión del autor y en su **plan ilimitado**. Procedimiento y reglas de seguridad (nunca gastar créditos ni comprar): skill [`higgsfield-chrome`](../.claude/skills/higgsfield-chrome/SKILL.md).
+- **Personajes recurrentes** (arquera, espantapájaros, jefes): **Higgsfield con Soul** (personaje entrenado). Sustituye al LoRA del GDD.
+- **Escenarios y fondos:** **Midjourney** con `--sref`.
+- **Biblia de arte** (`docs/art/ART-BIBLE.md`): se crea con `/art-bible` antes de producir arte final.
+- **Registro:** cada generación queda en `art/prompts.csv`. Lo descargado va a `art/incoming/` (ignorado por git) y lo elegido a `art/approved/`.
+- **Preparación para Godot:** Claude recorta, separa piezas para Skeleton2D, nombra e integra.
