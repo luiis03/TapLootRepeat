@@ -1,0 +1,5 @@
+id,boss,boss_hp_mult,boss_gold_mult,bell,weak,thorns,heal,notes
+fields,kornbock,12,10,true,false,false,false,Campos de cosecha: Macho del Grano (campana)
+village,tomte,14,12,true,true,false,false,La aldea: Tomte furioso (campana + puntos débiles)
+forest,huldra,16,14,false,false,true,true,Linde del bosque: Huldra (espinas + segunda fase con curación)
+barn,scarecrow,20,25,true,true,true,true,Granero viejo: el Espantapájaros (las cuatro; jefe de acto)

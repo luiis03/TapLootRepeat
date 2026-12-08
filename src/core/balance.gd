@@ -16,12 +16,18 @@ var _rarities := {}
 var _rarity_ids: Array[String] = []
 var _stats := {}
 var _stat_ids: Array[String] = []
+var _zones: Array[Dictionary] = []
 
 
 ## Filas tal como salen del JSON: params {key, value}, upgrades {id, per_level, base_cost,
-## cost_growth}, talents {id, per_level, max_level}, rarities y stats (ver balance/*.csv).
+## cost_growth}, talents {id, per_level, max_level}, rarities, stats y zones (ver balance/*.csv).
 func _init(
-	params: Array, upgrades: Array, talents: Array, rarities: Array = [], stats: Array = []
+	params: Array,
+	upgrades: Array,
+	talents: Array,
+	rarities: Array = [],
+	stats: Array = [],
+	zones: Array = []
 ) -> void:
 	for row: Dictionary in params:
 		_params[row["key"]] = float(row["value"])
@@ -37,11 +43,18 @@ func _init(
 	for row: Dictionary in stats:
 		_stats[row["id"]] = row
 		_stat_ids.append(row["id"])
+	for row: Dictionary in zones:
+		_zones.append(row)
 
 
 static func load_default() -> Balance:
 	return Balance.new(
-		_read("params"), _read("upgrades"), _read("talents"), _read("rarities"), _read("stats")
+		_read("params"),
+		_read("upgrades"),
+		_read("talents"),
+		_read("rarities"),
+		_read("stats"),
+		_read("zones")
 	)
 
 
@@ -78,11 +91,29 @@ func enemy_gold(phase: int) -> BigNum:
 
 
 func boss_hp(phase: int) -> BigNum:
-	return enemy_hp(phase).mul(BigNum.from_float(param("boss_hp_mult")))
+	return enemy_hp(phase).mul(BigNum.from_float(float(zone(phase).get("boss_hp_mult", 1.0))))
 
 
 func boss_gold(phase: int) -> BigNum:
-	return enemy_gold(phase).mul(BigNum.from_float(param("boss_gold_mult")))
+	return enemy_gold(phase).mul(BigNum.from_float(float(zone(phase).get("boss_gold_mult", 1.0))))
+
+
+## Zona (0–3) de una fase. Tras la fase 40 las zonas del Acto 1 se repiten hasta el Acto 2.
+func zone_index(phase: int) -> int:
+	if _zones.is_empty():
+		return 0
+	return ((phase - 1) / 10) % _zones.size()
+
+
+## Fila de zones.csv: id, boss, boss_hp_mult, boss_gold_mult y mecánicas (bell, weak, thorns,
+## heal).
+func zone(phase: int) -> Dictionary:
+	return _zones[zone_index(phase)] if not _zones.is_empty() else {}
+
+
+## La fase cuyo jefe cierra el acto (el Espantapájaros).
+func is_act_boss_phase(phase: int) -> bool:
+	return is_boss_phase(phase) and zone_index(phase) == _zones.size() - 1
 
 
 func is_boss_phase(phase: int) -> bool:

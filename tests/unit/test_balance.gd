@@ -33,6 +33,36 @@ func test_enemy_damage_and_gold() -> void:
 	assert_almost_eq(balance.enemy_gold(2).to_float(), 3.0, 1e-6)
 
 
+func test_zones_cycle_after_the_act() -> void:
+	assert_eq(balance.zone_index(1), 0)
+	assert_eq(balance.zone_index(10), 0)
+	assert_eq(balance.zone_index(11), 1)
+	assert_eq(balance.zone_index(40), 3)
+	assert_eq(balance.zone_index(41), 0)
+	assert_eq(balance.zone(35)["boss"], "scarecrow")
+
+
+func test_boss_multipliers_come_from_the_zone() -> void:
+	var expected := balance.enemy_hp(40).to_float() * 20.0
+	assert_almost_eq(balance.boss_hp(40).to_float(), expected, expected * 1e-9)
+	var gold := balance.enemy_gold(40).to_float() * 25.0
+	assert_almost_eq(balance.boss_gold(40).to_float(), gold, gold * 1e-9)
+
+
+func test_act_boss_phase() -> void:
+	assert_true(balance.is_act_boss_phase(40))
+	assert_true(balance.is_act_boss_phase(80))
+	assert_false(balance.is_act_boss_phase(10))
+	assert_false(balance.is_act_boss_phase(39))
+
+
+func test_without_zones_bosses_are_plain() -> void:
+	var bare := Balance.new([], [], [])
+	assert_eq(bare.zone_index(25), 0)
+	assert_eq(bare.zone(25), {})
+	assert_false(bare.is_act_boss_phase(40))
+
+
 func test_zone_start() -> void:
 	assert_eq(balance.zone_start(10), 1)
 	assert_eq(balance.zone_start(11), 11)

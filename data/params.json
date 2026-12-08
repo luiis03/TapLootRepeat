@@ -90,16 +90,6 @@
     "notes": "golpe de combo = N veces el daño de toque"
   },
   {
-    "key": "boss_hp_mult",
-    "value": 12,
-    "notes": "vida del jefe = N veces la del enemigo de su fase"
-  },
-  {
-    "key": "boss_gold_mult",
-    "value": 10,
-    "notes": "oro del jefe = N veces el del enemigo de su fase"
-  },
-  {
     "key": "bell_interval_s",
     "value": 8,
     "notes": "segundos entre campanas del jefe"
@@ -363,5 +353,50 @@
     "key": "fenrir_heal_cap_pct_divine",
     "value": 3,
     "notes": "tope de curación por mordisco (Divino)"
+  },
+  {
+    "key": "weak_every_s",
+    "value": 6,
+    "notes": "puntos débiles: cada cuántos segundos aparece una runa"
+  },
+  {
+    "key": "weak_duration_s",
+    "value": 2.5,
+    "notes": "segundos que dura la runa"
+  },
+  {
+    "key": "weak_mult",
+    "value": 5,
+    "notes": "un toque en la runa hace N veces el daño"
+  },
+  {
+    "key": "thorns_every_s",
+    "value": 11,
+    "notes": "espinas: segundos entre espinas"
+  },
+  {
+    "key": "thorns_warning_s",
+    "value": 1,
+    "notes": "aviso antes de las espinas (s)"
+  },
+  {
+    "key": "thorns_duration_s",
+    "value": 3,
+    "notes": "segundos que duran las espinas"
+  },
+  {
+    "key": "thorns_reflect_pct",
+    "value": 4,
+    "notes": "cada toque con espinas quita este % de la vida máxima de la arquera"
+  },
+  {
+    "key": "heal_phase_at_pct",
+    "value": 50,
+    "notes": "el jefe cambia de fase al bajar de este % de vida"
+  },
+  {
+    "key": "boss_heal_pct_per_s",
+    "value": 1,
+    "notes": "curación del jefe en su segunda fase (% de su vida máxima por segundo)"
   }
 ]

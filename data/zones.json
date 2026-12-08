@@ -1,0 +1,46 @@
+[
+  {
+    "id": "fields",
+    "boss": "kornbock",
+    "boss_hp_mult": 12,
+    "boss_gold_mult": 10,
+    "bell": true,
+    "weak": false,
+    "thorns": false,
+    "heal": false,
+    "notes": "Campos de cosecha: Macho del Grano (campana)"
+  },
+  {
+    "id": "village",
+    "boss": "tomte",
+    "boss_hp_mult": 14,
+    "boss_gold_mult": 12,
+    "bell": true,
+    "weak": true,
+    "thorns": false,
+    "heal": false,
+    "notes": "La aldea: Tomte furioso (campana + puntos débiles)"
+  },
+  {
+    "id": "forest",
+    "boss": "huldra",
+    "boss_hp_mult": 16,
+    "boss_gold_mult": 14,
+    "bell": false,
+    "weak": false,
+    "thorns": true,
+    "heal": true,
+    "notes": "Linde del bosque: Huldra (espinas + segunda fase con curación)"
+  },
+  {
+    "id": "barn",
+    "boss": "scarecrow",
+    "boss_hp_mult": 20,
+    "boss_gold_mult": 25,
+    "bell": true,
+    "weak": true,
+    "thorns": true,
+    "heal": true,
+    "notes": "Granero viejo: el Espantapájaros (las cuatro; jefe de acto)"
+  }
+]

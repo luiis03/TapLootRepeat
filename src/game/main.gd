@@ -66,7 +66,7 @@ func _handle(events: Array[Dictionary]) -> bool:
 	var needs_save := false
 	for e in events:
 		match e["type"]:
-			"phase_cleared", "death":
+			"phase_cleared", "death", "act_cleared":
 				needs_save = true
 				dirty = true
 			"enemy_killed":
@@ -90,8 +90,8 @@ func _new_battle() -> void:
 	_refresh_tabs()
 
 
-func _on_tapped() -> void:
-	if _handle(_battle.tap()):
+func _on_tapped(spot: int) -> void:
+	if _handle(_battle.tap(spot)):
 		_refresh_tabs()
 
 

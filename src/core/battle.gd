@@ -26,6 +26,22 @@ var bell_time_left: float:
 var is_frozen: bool:
 	get:
 		return _frozen_ticks > 0
+## Sitio de la runa de punto débil activa (0 cabeza, 1 pecho, 2 piernas); -1 si no hay.
+var weak_point := -1
+## Aviso de espinas: el jefe se va a proteger.
+var thorns_warning: bool:
+	get:
+		return _thorns_warn > 0
+## Espinas activas: tocar daña a la arquera.
+var thorns_active: bool:
+	get:
+		return _thorns_left > 0
+## El jefe ha pasado a su segunda fase (se cura).
+var boss_second_phase := false
+## id del jefe de la zona ("" si no es jefe).
+var boss_id: String:
+	get:
+		return str(_mech.get("boss", "")) if is_boss else ""
 ## Segundos que le quedan al espíritu protector para volver a estar listo.
 var shield_cooldown: float:
 	get:
@@ -51,6 +67,13 @@ var _bell_ticks := 0
 var _warning_ticks := 0
 var _shield_ticks := 0
 var _shield_up := false
+## Fila de zones.csv del jefe actual: qué mecánicas usa.
+var _mech := {}
+var _weak_ticks := 0
+var _weak_left := 0
+var _thorns_ticks := 0
+var _thorns_warn := 0
+var _thorns_left := 0
 
 ## Flecha de Ullr: toques que han acertado desde la última flecha.
 var _ullr_count := 0
@@ -108,14 +131,27 @@ func tick() -> Array[Dictionary]:
 	return events
 
 
-func tap() -> Array[Dictionary]:
+## `spot`: sitio del jefe donde cayó el toque (0–2) o -1. Solo cuenta si ahí hay runa.
+func tap(spot := -1) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if not has_enemy():
 		return events
 	_ticks_since_tap = 0
+	if _thorns_left > 0:
+		var max_hp := ArcherStats.max_hp(_state, _balance)
+		var hurt := max_hp.mul(BigNum.from_float(_balance.param("thorns_reflect_pct") / 100.0))
+		events.append({"type": "thorns_hit", "amount": hurt})
+		_damage_archer(hurt, events)
+		return events
 	var base := ArcherStats.tap_damage(_state, _balance)
+	var tap_base := base
+	if spot >= 0 and spot == weak_point:
+		weak_point = -1
+		_weak_left = 0
+		tap_base = base.mul(BigNum.from_float(_balance.param("weak_mult")))
+		events.append({"type": "weak_hit", "spot": spot})
 	_combo_taps += 1.0
-	var hit := _strike("tap_hit", base, events)
+	var hit := _strike("tap_hit", tap_base, events)
 	_ullr(hit, events)
 	if has_enemy() and _combo_taps >= _balance.param("combo_taps"):
 		_combo_taps = 0.0
@@ -189,6 +225,14 @@ func _reset_boss() -> void:
 	_warning_ticks = 0
 	_shield_up = false
 	fury_level = 0
+	_mech = _balance.zone(_state.phase) if is_boss else {}
+	weak_point = -1
+	_weak_ticks = 0
+	_weak_left = 0
+	_thorns_ticks = 0
+	_thorns_warn = 0
+	_thorns_left = 0
+	boss_second_phase = false
 
 
 func _begin_spawn() -> void:
@@ -215,7 +259,7 @@ func _spawn_enemy(events: Array[Dictionary]) -> void:
 		_damage_enemy(carry, events, true)
 
 
-## Campana (aviso y golpe fuerte) y furia del jefe.
+## Furia y las mecánicas de la zona: campana, puntos débiles, espinas y curación.
 func _boss_turn(events: Array[Dictionary]) -> void:
 	_boss_ticks += 1
 	var fury_start := _ticks("fury_start_s")
@@ -224,6 +268,69 @@ func _boss_turn(events: Array[Dictionary]) -> void:
 		if level != fury_level:
 			fury_level = level
 			events.append({"type": "fury", "level": level})
+	if _mech.get("weak", false):
+		_weak_turn(events)
+	if _mech.get("thorns", false):
+		_thorns_turn(events)
+	if _mech.get("heal", false):
+		_heal_turn(events)
+	if _mech.get("bell", false):
+		_bell_turn(events)
+
+
+## Runa de punto débil: aparece cada cierto tiempo en un sitio al azar y dura un poco.
+func _weak_turn(events: Array[Dictionary]) -> void:
+	if _weak_left > 0:
+		_weak_left -= 1
+		if _weak_left == 0:
+			weak_point = -1
+		return
+	_weak_ticks += 1
+	if _weak_ticks >= _ticks("weak_every_s"):
+		_weak_ticks = 0
+		weak_point = _crit_rng.randi_range(0, 2)
+		_weak_left = _ticks("weak_duration_s")
+		events.append({"type": "weak_point", "spot": weak_point})
+
+
+## Espinas: aviso, y luego unos segundos en los que tocar daña a la arquera.
+func _thorns_turn(events: Array[Dictionary]) -> void:
+	if _thorns_left > 0:
+		_thorns_left -= 1
+		if _thorns_left == 0:
+			events.append({"type": "thorns_end"})
+		return
+	if _thorns_warn > 0:
+		_thorns_warn -= 1
+		if _thorns_warn == 0:
+			_thorns_left = _ticks("thorns_duration_s")
+			events.append({"type": "thorns"})
+		return
+	_thorns_ticks += 1
+	if _thorns_ticks >= _ticks("thorns_every_s"):
+		_thorns_ticks = 0
+		_thorns_warn = _ticks("thorns_warning_s")
+		events.append({"type": "thorns_warning"})
+
+
+## Segunda fase: al bajar de cierto % de vida, el jefe empieza a curarse cada paso.
+func _heal_turn(events: Array[Dictionary]) -> void:
+	if not boss_second_phase:
+		var limit := enemy_max_hp.mul(
+			BigNum.from_float(_balance.param("heal_phase_at_pct") / 100.0)
+		)
+		if enemy_hp.is_greater_than(limit):
+			return
+		boss_second_phase = true
+		events.append({"type": "boss_phase"})
+	var pct := _balance.param("boss_heal_pct_per_s") / 100.0 * _tick_s
+	enemy_hp = enemy_hp.add(enemy_max_hp.mul(BigNum.from_float(pct)))
+	if enemy_hp.is_greater_than(enemy_max_hp):
+		enemy_hp = enemy_max_hp
+
+
+## Campana: aviso y golpe fuerte que bloquea el espíritu protector.
+func _bell_turn(events: Array[Dictionary]) -> void:
 	if _warning_ticks > 0:
 		_warning_ticks -= 1
 		if _warning_ticks == 0:
@@ -423,6 +530,8 @@ func _on_enemy_killed(events: Array[Dictionary]) -> void:
 	gold = gold.mul(BigNum.from_float(ArcherStats.gold_mult(_state, _balance)))
 	_state.gold = _state.gold.add(gold)
 	events.append({"type": "enemy_killed", "gold": gold})
+	if is_boss and _balance.is_act_boss_phase(phase):
+		events.append({"type": "act_cleared"})
 	var items: Array[Item] = []
 	if is_boss:
 		items = Loot.roll_boss(_balance, _rng, _state)
