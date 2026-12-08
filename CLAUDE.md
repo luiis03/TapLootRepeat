@@ -19,6 +19,7 @@ Juego para **móvil en vertical**: un "tap to riches" con loot estilo Diablo y r
 - **Una PR por funcionalidad.** La descripción va en español: qué hace, cómo probarlo (enlace a la versión web en GitHub Pages) y el resumen de la revisión.
 - Antes de abrir la PR: tests en verde, **cobertura ≥ 80 %** en `src/core/` y `src/services/`, gdlint limpio y revisión con el plugin `code-review`.
 - Las tareas e hitos van como **issues y milestones de GitHub**.
+- **Fusión autónoma (autorizada por el autor):** Claude fusiona una PR sin preguntar cuando la CI está en verde y la revisión no deja problemas importantes. Lo que el autor sigue decidiendo: diseño, probar jugando y visto bueno del arte.
 
 ## Arquitectura (resumen; detalle en GDD §10)
 - `src/core/`: lógica pura sin nodos ni dibujo. 100 % testeable. La usan el juego y el simulador.
