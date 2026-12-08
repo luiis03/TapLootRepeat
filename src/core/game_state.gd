@@ -10,8 +10,18 @@ var best_phase := 1
 var gold := BigNum.new()
 ## id de mejora -> nivel (se pierden con la Siega).
 var upgrades := {}
-## Bonus de daño (%) del arco equipado.
-var bow_pct := 0.0
+## hueco -> Item equipado (se pierde con la Siega).
+var equipped := {}
+## Objetos guardados (se pierden con la Siega).
+var inventory: Array[Item] = []
+## Materiales de desguace: shard, vein, dust -> cantidad (se pierden con la Siega).
+var materials := {}
+## Índice de rareza hasta el que se desguaza solo lo que cae; -1 = desactivado.
+var auto_scrap := -1
+## Jefes seguidos sin soltar Saga (sobrevive a la Siega).
+var saga_pity := 0
+## Jefes vencidos en toda la partida (el primero garantiza un Rúnico).
+var bosses_beaten := 0
 var seeds := 0
 ## id de talento de Yggdrasil -> nivel.
 var talents := {}
@@ -27,14 +37,26 @@ func talent(id: String) -> int:
 	return int(talents.get(id, 0))
 
 
+func material(id: String) -> int:
+	return int(materials.get(id, 0))
+
+
 func to_dict() -> Dictionary:
+	var gear := {}
+	for slot: String in equipped:
+		gear[slot] = equipped[slot].to_dict()
 	return {
 		"phase": phase,
 		"max_phase_cycle": max_phase_cycle,
 		"best_phase": best_phase,
 		"gold": str(gold),
 		"upgrades": upgrades.duplicate(),
-		"bow_pct": bow_pct,
+		"equipped": gear,
+		"inventory": inventory.map(func(it: Item) -> Dictionary: return it.to_dict()),
+		"materials": materials.duplicate(),
+		"auto_scrap": auto_scrap,
+		"saga_pity": saga_pity,
+		"bosses_beaten": bosses_beaten,
 		"seeds": seeds,
 		"talents": talents.duplicate(),
 		"harvests": harvests,
@@ -50,7 +72,22 @@ static func from_dict(data: Dictionary) -> GameState:
 	state.best_phase = int(data.get("best_phase", state.max_phase_cycle))
 	state.gold = BigNum.from_string(str(data.get("gold", "0")))
 	state.upgrades = _int_dict(data.get("upgrades", {}))
-	state.bow_pct = float(data.get("bow_pct", 0.0))
+	var gear: Variant = data.get("equipped", {})
+	if gear is Dictionary:
+		for slot: Variant in gear:
+			var item := Item.from_dict(gear[slot])
+			if item != null:
+				state.equipped[str(slot)] = item
+	var bag: Variant = data.get("inventory", [])
+	if bag is Array:
+		for entry: Variant in bag:
+			var item := Item.from_dict(entry)
+			if item != null:
+				state.inventory.append(item)
+	state.materials = _int_dict(data.get("materials", {}))
+	state.auto_scrap = int(data.get("auto_scrap", -1))
+	state.saga_pity = int(data.get("saga_pity", 0))
+	state.bosses_beaten = int(data.get("bosses_beaten", 0))
 	state.seeds = int(data.get("seeds", 0))
 	state.talents = _int_dict(data.get("talents", {}))
 	state.harvests = int(data.get("harvests", 0))

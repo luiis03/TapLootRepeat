@@ -1,0 +1,15 @@
+id,min,max,scales,cap,weight,slots,notes
+tap_pct,4,10,true,0,1.0,bow|bracers|cape,daño de toque %
+auto_pct,4,10,true,0,1.0,bow|bracers,daño automático %
+crit_chance,1,3,false,50,1.0,bow|hood|bracers,probabilidad de crítico %
+crit_dmg,10,25,true,0,1.0,bow|hood|amulet,daño de crítico % (sobre ×1.5)
+atk_speed,2,5,false,100,1.0,bow|bracers|boots,velocidad de ataque automático %
+boss_dmg,5,12,true,0,1.0,bow|amulet,daño a jefes %
+hp_pct,5,12,true,0,0.7,hood|cape|boots|amulet,vida %
+armor,3,8,false,0,0.7,hood|cape|bracers|boots,armadura (% de K en el nivel del objeto)
+dodge,1,3,false,40,0.7,cape|boots,esquiva %
+regen,0.2,0.5,false,3,0.7,hood|cape,regeneración (% vida máxima/s)
+leech,0.5,1.5,false,10,0.7,cape|bracers,robo de vida %
+gold_pct,3,8,false,0,0.5,boots|amulet,oro extra %
+find_pct,3,8,false,150,0.5,hood|boots|amulet,hallazgo de objetos %
+seeds_pct,2,5,false,0,0.5,amulet,más Semillas en la Siega %

@@ -8,6 +8,7 @@ signal shield_pressed
 
 const ARCHER_TEX := preload("res://assets/placeholder/archer.png")
 const ENEMY_TEX := preload("res://assets/placeholder/scarecrow.png")
+const LOOT_TAGS := {"equipped": " (equipado)", "stored": "", "scrapped": " (desguazado)"}
 
 var _header := Label.new()
 var _arena := Control.new()
@@ -88,7 +89,10 @@ func show_events(events: Array[Dictionary]) -> void:
 	for e in events:
 		match e["type"]:
 			"tap_hit", "auto_hit":
-				_float_text(e["amount"].format(), Color.WHITE, 0.65)
+				if e.get("crit", false):
+					_float_text(e["amount"].format() + "!", Color(1, 0.9, 0.4), 0.65, 40)
+				else:
+					_float_text(e["amount"].format(), Color.WHITE, 0.65)
 			"combo_hit":
 				_float_text(e["amount"].format() + "!", Color(1, 0.8, 0.2), 0.65, 48)
 				_shake()
@@ -97,8 +101,11 @@ func show_events(events: Array[Dictionary]) -> void:
 			"blocked":
 				_float_text("¡Bloqueado!", Color(0.5, 0.8, 1), 0.15, 40)
 			"loot":
-				var tag := " (equipado)" if e["equipped"] else ""
-				_float_text("Arco +%.1f %%%s" % [e["pct"], tag], Color(0.6, 1, 0.6), 0.4, 30)
+				var item: Item = e["item"]
+				var tag: String = LOOT_TAGS.get(e["result"], "")
+				_float_text(ItemText.title(item) + tag, ItemText.color(item), 0.4, 30)
+			"dodged":
+				_float_text("Esquiva", Color(0.7, 0.9, 1), 0.15, 32)
 			"death":
 				_float_text("Caída: fase %d" % e["phase"], Color(1, 0.3, 0.3), 0.3, 44)
 

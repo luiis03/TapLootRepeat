@@ -3,7 +3,9 @@ extends RefCounted
 ## Guardado local de la partida en JSON versionado. Solo guarda el estado del juego:
 ## ningún dato personal (requisito de privacidad del autor).
 
-const VERSION := 1
+## v2 (hito 2): equipo e inventario. Las v1 se cargan sin el arco del hito 1.
+const VERSION := 2
+const MIN_VERSION := 1
 
 var _path: String
 
@@ -35,7 +37,8 @@ func load_state() -> GameState:
 	var data: Variant = json.data if parsed else null
 	if (
 		data is Dictionary
-		and int(data.get("version", 0)) == VERSION
+		and int(data.get("version", 0)) >= MIN_VERSION
+		and int(data.get("version", 0)) <= VERSION
 		and data.get("state") is Dictionary
 	):
 		return GameState.from_dict(data["state"])

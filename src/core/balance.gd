@@ -1,19 +1,28 @@
+# gdlint: disable=max-public-methods
+# (Balance es la fachada de todas las tablas de equilibrio; cada consulta es un método)
 class_name Balance
 extends RefCounted
 ## Fórmulas de equilibrio. Todos los números salen de data/*.json (generados de balance/*.csv).
 
 const DATA_DIR := "res://data/"
+const SLOTS: Array[String] = ["bow", "hood", "cape", "bracers", "boots", "amulet"]
 
 var _params := {}
 var _upgrades := {}
 var _upgrade_ids: Array[String] = []
 var _talents := {}
 var _talent_ids: Array[String] = []
+var _rarities := {}
+var _rarity_ids: Array[String] = []
+var _stats := {}
+var _stat_ids: Array[String] = []
 
 
 ## Filas tal como salen del JSON: params {key, value}, upgrades {id, per_level, base_cost,
-## cost_growth}, talents {id, per_level, max_level}.
-func _init(params: Array, upgrades: Array, talents: Array) -> void:
+## cost_growth}, talents {id, per_level, max_level}, rarities y stats (ver balance/*.csv).
+func _init(
+	params: Array, upgrades: Array, talents: Array, rarities: Array = [], stats: Array = []
+) -> void:
 	for row: Dictionary in params:
 		_params[row["key"]] = float(row["value"])
 	for row: Dictionary in upgrades:
@@ -22,10 +31,18 @@ func _init(params: Array, upgrades: Array, talents: Array) -> void:
 	for row: Dictionary in talents:
 		_talents[row["id"]] = row
 		_talent_ids.append(row["id"])
+	for row: Dictionary in rarities:
+		_rarities[row["id"]] = row
+		_rarity_ids.append(row["id"])
+	for row: Dictionary in stats:
+		_stats[row["id"]] = row
+		_stat_ids.append(row["id"])
 
 
 static func load_default() -> Balance:
-	return Balance.new(_read("params"), _read("upgrades"), _read("talents"))
+	return Balance.new(
+		_read("params"), _read("upgrades"), _read("talents"), _read("rarities"), _read("stats")
+	)
 
 
 static func _read(table: String) -> Array:
@@ -107,6 +124,52 @@ func talent_bonus(id: String, level: int) -> float:
 
 func seeds_for(max_phase: int) -> int:
 	return max_phase * max_phase / 10
+
+
+func slot_ids() -> Array[String]:
+	return SLOTS.duplicate()
+
+
+## De peor a mejor: tosco, tallado, rúnico, saga, divino.
+func rarity_ids() -> Array[String]:
+	return _rarity_ids.duplicate()
+
+
+func rarity(id: String) -> Dictionary:
+	return _rarities.get(id, {})
+
+
+func rarity_index(id: String) -> int:
+	return _rarity_ids.find(id)
+
+
+func stat_ids() -> Array[String]:
+	return _stat_ids.duplicate()
+
+
+func stat(id: String) -> Dictionary:
+	return _stats.get(id, {})
+
+
+func stat_ids_for_slot(slot: String) -> Array[String]:
+	var ids: Array[String] = []
+	for id in _stat_ids:
+		if slot in str(_stats[id]["slots"]).split("|"):
+			ids.append(id)
+	return ids
+
+
+## Tope de la suma de un atributo en el equipo; 0 en la tabla = sin tope.
+func stat_cap(id: String) -> float:
+	var cap := _row(_stats, id, "cap")
+	return cap if cap > 0.0 else INF
+
+
+## s(nivel) = 1 + crecimiento·(nivel − 1) para los atributos que escalan; 1 para el resto.
+func stat_level_mult(id: String, level: int) -> float:
+	if not stat(id).get("scales", false):
+		return 1.0
+	return 1.0 + param("stat_phase_growth") * (level - 1)
 
 
 ## base · growth^(fase − 1)

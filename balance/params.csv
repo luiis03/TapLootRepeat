@@ -28,7 +28,21 @@ fury_step_s,5,cada cuántos segundos sube la furia
 fury_damage_mult,1.5,multiplicador de daño por nivel de furia
 fury_interval_mult,0.85,multiplicador del intervalo por nivel de furia
 loot_chance,0.08,probabilidad de que un enemigo suelte un arco
-loot_min_pct,5,bonus mínimo del arco (%)
-loot_max_pct,15,bonus máximo del arco (%)
-loot_phase_growth,0.2,crecimiento del bonus por fase
 death_phases_back,2,fases que se retroceden al morir
+loot_chance_cap,0.2,tope de la probabilidad de caída con hallazgo
+rarity_phase_step,0.05,crecimiento por fase del peso de Rúnico y Saga
+rarity_phase_cap,4,tope de ese multiplicador
+stat_phase_growth,0.2,crecimiento por nivel de los atributos que escalan
+boss_items_w1,40,peso de que el jefe suelte 1 objeto
+boss_items_w2,40,peso de 2 objetos
+boss_items_w3,20,peso de 3 objetos
+saga_pity_bosses,12,jefes seguidos sin Saga antes de garantizar una
+divine_unlocked,0,1 = Divino puede caer (depuración; el Solsticio lo activará)
+inventory_slots,40,huecos del inventario
+compare_margin,0.02,margen de la flecha verde/roja
+saga_score_bonus,2,puntuación extra de un objeto Saga
+crit_mult_base,1.5,multiplicador base del crítico
+armor_k_base,10,K de la armadura en la fase 1
+armor_k_growth,1.4,crecimiento de K por fase
+armor_cap_pct,75,tope de reducción por armadura (%)
+leech_cap_pct_per_tick,0.5,tope de curación por robo de vida por paso (% vida máxima)

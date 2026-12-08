@@ -41,7 +41,7 @@ func _notification(what: int) -> void:
 			_save.save(_state)
 
 
-## Pasa los eventos a la vista y guarda en los momentos clave. Devuelve si cambió el oro o el arco.
+## Pasa los eventos a la vista y guarda en los momentos clave. Devuelve si cambió oro o equipo.
 func _handle(events: Array[Dictionary]) -> bool:
 	if events.is_empty():
 		return false
@@ -52,7 +52,10 @@ func _handle(events: Array[Dictionary]) -> bool:
 			"phase_cleared", "death":
 				_save.save(_state)
 				dirty = true
-			"enemy_killed", "loot":
+			"enemy_killed":
+				dirty = true
+			"loot":
+				_save.save(_state)
 				dirty = true
 	return dirty
 
@@ -105,6 +108,7 @@ func _build_ui() -> void:
 	_upgrades = _add_tab(UpgradesTab.new(), "Mejoras")
 	_upgrades.changed.connect(_on_bought)
 	_equipment = _add_tab(EquipmentTab.new(), "Equipo")
+	_equipment.changed.connect(_on_bought)
 	_add_tab(VBoxContainer.new(), "Herrería")
 	_talents = _add_tab(TalentsTab.new(), "Yggdrasil")
 	_talents.changed.connect(_on_bought)

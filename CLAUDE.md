@@ -12,14 +12,14 @@ Juego para **móvil en vertical**: un "tap to riches" con loot estilo Diablo y r
 
 ## Cómo trabajar con el autor
 - Habla y escribe la documentación en **español**. El código, los identificadores y los commits pueden ir en inglés.
-- Para decisiones de diseño, pregunta **de una en una con diálogo de opciones** (AskUserQuestion), con tu recomendación marcada. El autor prefiere elegir a leer listas largas.
+- **Decisiones de diseño delegadas (autorizado por el autor):** Claude toma la opción recomendada sin preguntar, la registra en el GDD o en la spec y la resume al autor al terminar. Solo pregunta si una decisión cambiaría algo ya cerrado en el GDD de forma importante.
 - Pasa cada decisión nueva al GDD (o al documento correspondiente) en la misma rama.
 
 ## Flujo de desarrollo
 - **Una PR por funcionalidad.** La descripción va en español: qué hace, cómo probarlo (enlace a la versión web en GitHub Pages) y el resumen de la revisión.
 - Antes de abrir la PR: tests en verde, **cobertura ≥ 80 %** en `src/core/` y `src/services/`, gdlint limpio y revisión con el plugin `code-review`.
 - Las tareas e hitos van como **issues y milestones de GitHub**.
-- **Fusión autónoma (autorizada por el autor):** Claude fusiona una PR sin preguntar cuando la CI está en verde y la revisión no deja problemas importantes. Lo que el autor sigue decidiendo: diseño, probar jugando y visto bueno del arte.
+- **Fusión autónoma (autorizada por el autor):** Claude fusiona una PR sin preguntar cuando la CI está en verde y la revisión no deja problemas importantes. Lo que sigue necesitando al autor: probar jugando, visto bueno del arte final y cualquier gasto.
 
 ## Arquitectura (resumen; detalle en GDD §10)
 - `src/core/`: lógica pura sin nodos ni dibujo. 100 % testeable. La usan el juego y el simulador.
@@ -50,5 +50,5 @@ Se recogen los **datos mínimos**: solo el nombre de usuario (el que el jugador 
 - [x] Diseño (GDD) y herramientas definidas.
 - [x] Hito 0: proyecto Godot, GUT, CI (lint + tests + cobertura + exportación web), `bignum.gd`, `csv_to_json.py` y cobertura propia (`tools/check_coverage.py`).
 - [x] Hito 1: prototipo gris de combate (`Battle`, `Economy`, `Loot`, `SaveService`, pantalla gris jugable). Falta que el autor lo pruebe jugando.
-- [ ] **Siguiente: hito 2.** Bucle Diablo (ver GDD §11).
+- [ ] **En curso: hito 2.** Bucle Diablo en 3 PRs (diseño en `docs/superpowers/specs/2026-12-08-hito-2-bucle-diablo-design.md`): botín y equipo → encantar y Sagas → invocaciones.
 - [ ] En paralelo al hito 1: `/art-bible` y el primer Soul de la arquera.

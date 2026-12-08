@@ -154,8 +154,7 @@ func test_death_never_leaves_the_zone() -> void:
 	assert_eq(state.phase, 11)
 
 
-func test_better_bow_is_equipped() -> void:
-	state.bow_pct = 0.0
+func test_first_drop_goes_to_its_empty_slot() -> void:
 	var battle := _battle_at(1)
 	var loot: Array[Dictionary] = []
 	for i in 20000:
@@ -167,5 +166,6 @@ func test_better_bow_is_equipped() -> void:
 		if not loot.is_empty():
 			break
 	assert_eq(loot.size(), 1)
-	assert_true(loot[0]["equipped"])
-	assert_almost_eq(state.bow_pct, float(loot[0]["pct"]), 1e-9)
+	assert_eq(loot[0]["result"], "equipped")
+	var item: Item = loot[0]["item"]
+	assert_eq(state.equipped[item.slot], item)

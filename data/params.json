@@ -145,23 +145,93 @@
     "notes": "probabilidad de que un enemigo suelte un arco"
   },
   {
-    "key": "loot_min_pct",
-    "value": 5,
-    "notes": "bonus mínimo del arco (%)"
-  },
-  {
-    "key": "loot_max_pct",
-    "value": 15,
-    "notes": "bonus máximo del arco (%)"
-  },
-  {
-    "key": "loot_phase_growth",
-    "value": 0.2,
-    "notes": "crecimiento del bonus por fase"
-  },
-  {
     "key": "death_phases_back",
     "value": 2,
     "notes": "fases que se retroceden al morir"
+  },
+  {
+    "key": "loot_chance_cap",
+    "value": 0.2,
+    "notes": "tope de la probabilidad de caída con hallazgo"
+  },
+  {
+    "key": "rarity_phase_step",
+    "value": 0.05,
+    "notes": "crecimiento por fase del peso de Rúnico y Saga"
+  },
+  {
+    "key": "rarity_phase_cap",
+    "value": 4,
+    "notes": "tope de ese multiplicador"
+  },
+  {
+    "key": "stat_phase_growth",
+    "value": 0.2,
+    "notes": "crecimiento por nivel de los atributos que escalan"
+  },
+  {
+    "key": "boss_items_w1",
+    "value": 40,
+    "notes": "peso de que el jefe suelte 1 objeto"
+  },
+  {
+    "key": "boss_items_w2",
+    "value": 40,
+    "notes": "peso de 2 objetos"
+  },
+  {
+    "key": "boss_items_w3",
+    "value": 20,
+    "notes": "peso de 3 objetos"
+  },
+  {
+    "key": "saga_pity_bosses",
+    "value": 12,
+    "notes": "jefes seguidos sin Saga antes de garantizar una"
+  },
+  {
+    "key": "divine_unlocked",
+    "value": 0,
+    "notes": "1 = Divino puede caer (depuración; el Solsticio lo activará)"
+  },
+  {
+    "key": "inventory_slots",
+    "value": 40,
+    "notes": "huecos del inventario"
+  },
+  {
+    "key": "compare_margin",
+    "value": 0.02,
+    "notes": "margen de la flecha verde/roja"
+  },
+  {
+    "key": "saga_score_bonus",
+    "value": 2,
+    "notes": "puntuación extra de un objeto Saga"
+  },
+  {
+    "key": "crit_mult_base",
+    "value": 1.5,
+    "notes": "multiplicador base del crítico"
+  },
+  {
+    "key": "armor_k_base",
+    "value": 10,
+    "notes": "K de la armadura en la fase 1"
+  },
+  {
+    "key": "armor_k_growth",
+    "value": 1.4,
+    "notes": "crecimiento de K por fase"
+  },
+  {
+    "key": "armor_cap_pct",
+    "value": 75,
+    "notes": "tope de reducción por armadura (%)"
+  },
+  {
+    "key": "leech_cap_pct_per_tick",
+    "value": 0.5,
+    "notes": "tope de curación por robo de vida por paso (% vida máxima)"
   }
 ]

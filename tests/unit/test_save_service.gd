@@ -58,3 +58,17 @@ func test_state_that_is_not_a_dictionary_is_moved_aside() -> void:
 	_write_raw(JSON.stringify({"version": 1, "state": [1, 2]}))
 	assert_eq(SaveService.new(PATH).load_state().phase, 1)
 	assert_true(FileAccess.file_exists(DIR + "/save.bad.json"))
+
+
+func test_version_1_save_loads_without_the_old_bow() -> void:
+	_write_raw(JSON.stringify({"version": 1, "state": {"phase": 12, "bow_pct": 30.0}}))
+	var loaded := SaveService.new(PATH).load_state()
+	assert_eq(loaded.phase, 12)
+	assert_true(loaded.equipped.is_empty())
+	assert_false(FileAccess.file_exists(DIR + "/save.bad.json"))
+
+
+func test_saved_file_is_version_2() -> void:
+	SaveService.new(PATH).save(GameState.new())
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	assert_eq(int(data["version"]), 2)
