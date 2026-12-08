@@ -208,15 +208,31 @@ tests/                # tests unitarios (GUT) + medición de cobertura
 | # | Hito | Contenido |
 |---|---|---|
 | 0 | Base | Proyecto Godot, CI (tests + cobertura + exportación web), números enormes, CSV → JSON |
-| 1 | **Prototipo gris de combate** | Toque, combo con decaimiento y ataque automático; enemigo que pega; 1 zona de 10 fases; 1 jefe con una mecánica y furia; loot básico; mejoras con oro; 1 Siega y Yggdrasil mínimo |
+| 1 | **Prototipo gris de combate** (hecho; falta probarlo jugando) | Toque, combo con decaimiento y ataque automático; enemigo que pega; 1 zona de 10 fases; 1 jefe con una mecánica y furia; loot básico; mejoras con oro; 1 Siega y Yggdrasil mínimo |
 | 2 | Bucle Diablo | 6 huecos, 5 rarezas, atributos, desguace, reforja, ascenso, Salón de Sagas, primeras 2 invocaciones |
 | 3 | Acto 1 completo | 4 zonas, jefes con todas las mecánicas, el espantapájaros, progreso sin conexión, simulador de equilibrio |
 | 4 | Prueba de arte | LoRA de la arquera y el espantapájaros, esqueleto y poses, interfaz con la capa, sonido |
 | 5 | **Beta abierta** | Acto 1 pulido, guardado en la nube, anuncios opcionales, ES/EN |
 | 6+ | Actos 2–4, Solsticio, temporadas | Contenido en actualizaciones con la comunidad |
 
+## Fórmulas del prototipo (hito 1)
+
+Los valores viven en `balance/*.csv` (fuente de verdad); aquí solo la forma de cada fórmula. Detalle y justificación en `docs/superpowers/specs/2026-12-08-hito-1-prototipo-combate-design.md`.
+
+| Qué | Fórmula | Valores en |
+|---|---|---|
+| Vida, daño y oro del enemigo | base × crecimiento^(fase − 1) | `params.csv` (`enemy_*`) |
+| Enemigos por fase | min(5 + fase / 2, 10) | código (`Balance.enemies_in_phase`) |
+| Jefe (tras las fases 10, 20…) | vida ×12 y oro ×10 del enemigo de su fase | `params.csv` (`boss_*`) |
+| Daño de toque y automático | (base + mejoras) × (1 + arco %) × (1 + talento) | `params.csv`, `upgrades.csv`, `talents.csv` |
+| Coste de mejora | base × crecimiento^nivel | `upgrades.csv` |
+| Combo | 20 toques → golpe ×10; decae 4 toques/s tras 1 s sin tocar | `params.csv` (`combo_*`) |
+| Campana, espíritu y furia | cada 8 s, aviso 1,5 s, golpe 40 % de la vida; recarga 5 s; furia desde 30 s, ×1,5 daño y ×0,85 intervalo cada 5 s | `params.csv` |
+| Loot (arco) | 8 % por enemigo (jefe siempre); (5–15) % × (1 + 0,2·(fase − 1)) | `params.csv` (`loot_*`) |
+| Semillas de la Siega | ⌊fase_máx_ciclo² / 10⌋ | código (`Balance.seeds_for`) |
+
 ## Pendientes / próximas preguntas
-- Fórmulas de daño y defensa, curvas de economía (oro, coste de mejoras, Semillas).
+- Fórmulas de defensa y curvas de economía a largo plazo (más allá del prototipo).
 - Catálogo de efectos Saga y de conjuntos.
 - Catálogo de jefes por acto y diseño detallado de sus mecánicas.
 - Nombres y efectos concretos de los espíritus invocables.
