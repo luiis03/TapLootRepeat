@@ -67,6 +67,13 @@ func test_old_save_with_bow_pct_loads_without_bow() -> void:
 	assert_true(state.equipped.is_empty())
 
 
+func test_unknown_hall_effects_are_skipped() -> void:
+	var state := GameState.from_dict(
+		{"hall": {"ullr": {"tier": 1}, "loki": {"tier": 2}, "thor": 3}}
+	)
+	assert_eq(state.hall.keys(), ["ullr"])
+
+
 func test_corrupt_items_are_skipped() -> void:
 	var state := GameState.from_dict({"equipped": {"bow": "x"}, "inventory": [1, {"rarity": 2}]})
 	assert_true(state.equipped.is_empty())

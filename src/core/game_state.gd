@@ -99,7 +99,7 @@ static func from_dict(data: Dictionary) -> GameState:
 	if hall is Dictionary:
 		for effect: Variant in hall:
 			var entry: Variant = hall[effect]
-			if entry is Dictionary:
+			if entry is Dictionary and str(effect) in Loot.SAGA_EFFECTS:
 				state.hall[str(effect)] = {
 					"tier": int(entry.get("tier", 1)), "slot": str(entry.get("slot", ""))
 				}

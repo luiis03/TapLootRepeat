@@ -148,3 +148,28 @@ func test_skadi_pauses_the_boss_bell() -> void:
 	var events := _ticks(battle, 99)
 	assert_eq(_of(events, "bell").size(), 0)  # la campana llega en el paso 100, no en el 80
 	assert_eq(_of(battle.tick(), "bell").size(), 1)
+
+
+func test_thor_hit_that_kills_on_spawn_pays_and_drops_normally() -> void:
+	_equip("thor")
+	state.upgrades["tap"] = 999
+	var battle := _battle_at(1)
+	var gold_before := state.gold.to_float()
+	battle.tap()  # mata y carga 500
+	var events := _spawn(battle)
+	assert_eq(_of(events, "thor_hit").size(), 1)
+	assert_eq(_of(events, "enemy_killed").size(), 1)
+	assert_eq(battle.enemy_index, 2)
+	assert_gt(state.gold.to_float(), gold_before)
+
+
+func test_freeze_and_immunity_reset_with_next_enemy() -> void:
+	_equip("skadi")
+	var battle := _battle_at(12)
+	_taps(battle, 20)
+	assert_true(battle.is_frozen)
+	battle.enemy_hp = BigNum.from_float(0.5)
+	battle.tap()  # mata
+	_spawn(battle)
+	assert_false(battle.is_frozen)
+	assert_eq(_of(_taps(battle, 20), "frozen").size(), 1)  # sin inmunidad heredada
