@@ -8,11 +8,17 @@
 |---|---|---|
 | Motor | **Godot 4.7.2** (la última estable en diciembre de 2026), **fijada** | Fijada en el repo y en CI. Solo se actualiza con una PR dedicada |
 | Lenguaje | **GDScript** con tipado estático | |
-| Tests | **GUT 9.7.x** (Godot Unit Test) | Se ejecuta sin interfaz gráfica en CI. **Cobertura mínima: 80 %** sobre `src/core/` y `src/services/`. Cómo medirla en GDScript se valida en el hito 0 (no hay una herramienta tan madura como en otros lenguajes) |
+| Tests | **GUT 9.7.x** (Godot Unit Test) | Se ejecuta sin interfaz gráfica en CI. **Cobertura mínima: 80 %** sobre `src/core/` y `src/services/`. Se mide con `tools/check_coverage.py` (ver abajo) |
 | Estilo | **gdtoolkit**: `gdformat` + `gdlint` | En CI y en hooks |
 | CI | **GitHub Actions** | Lint → tests + cobertura → exportación web |
-| Versiones de prueba | **GitHub Pages** | URL fija para `main` y una URL por PR |
+| Versiones de prueba | **GitHub Pages** | URL fija para `main` (raíz) y una por PR (`pr-N/`), publicadas en la rama `gh-pages`. Exportación web **sin hilos**: Pages no envía las cabeceras COOP/COEP |
 | Datos | Hojas de cálculo → CSV en el repo → script → JSON | Ver conectores (Google Sheets) |
+
+### Cobertura de GDScript (validado en el hito 0)
+No hay herramienta madura y no queremos más addons, así que es propia: `tools/check_coverage.py` copia el proyecto a una carpeta temporal, inserta un contador antes de cada sentencia de las funciones de `src/core/` y `src/services/`, ejecuta GUT en la copia y calcula la **cobertura de líneas**. Muestra el porcentaje por archivo y las líneas sin cubrir, y falla por debajo del 80 %. No mide ramas dentro de una misma línea (`a if c else b`). Lo usan la CI y el hook `Stop`.
+
+### Carpetas que Godot no importa
+`art/`, `docs/`, `tools/` y `balance/` llevan un `.gdignore`. Sin él, Godot trataría los CSV como tablas de traducción.
 
 ## 2. Addons de Godot
 

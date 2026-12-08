@@ -47,6 +47,6 @@ Se recogen los **datos mínimos**: solo el nombre de usuario (el que el jugador 
 
 ## Estado actual
 - [x] Diseño (GDD) y herramientas definidas.
-- [ ] **Siguiente: hito 0.** Proyecto Godot, GUT, gdtoolkit, CI (lint + tests + cobertura + exportación web a GitHub Pages), `bignum.gd` y `csv_to_json.py`. Hay que validar cómo medir la cobertura en GDScript.
-- [ ] Hito 1: prototipo gris de combate (ver GDD §11).
+- [x] Hito 0: proyecto Godot, GUT, CI (lint + tests + cobertura + exportación web), `bignum.gd`, `csv_to_json.py` y cobertura propia (`tools/check_coverage.py`).
+- [ ] **Siguiente: hito 1.** Prototipo gris de combate (ver GDD §11).
 - [ ] En paralelo al hito 1: `/art-bible` y el primer Soul de la arquera.

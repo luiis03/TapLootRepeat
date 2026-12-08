@@ -4,6 +4,7 @@
 |---|---|---|---|
 | Agentes `economy-designer`, `systems-designer`, `art-director`; skills `balance-check`, `art-bible` | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | MIT, © 2026 Donchitos | Adaptados y traducidos en `.claude/agents/` y `.claude/skills/` |
 | Lógica de los hooks (gdformat, gdlint al terminar, session-start) | [Simone-Tarantino/godot-superpowers](https://github.com/Simone-Tarantino/godot-superpowers) | MIT, © 2026 godot-superpowers contributors | Reescrita en Python en `.claude/hooks/hooks.py` |
+| GUT 9.7.1 (Godot Unit Test) | [bitwes/Gut](https://github.com/bitwes/Gut) | MIT, © 2018 Tom "Butch" Wesley | Copiado sin cambios en `addons/gut/` |
 | Plugin `godot-prompter` | [jame581/GodotPrompter](https://github.com/jame581/GodotPrompter) | MIT, © 2026 GodotPrompter Contributors | Se instala como plugin; no se copia al repo |
 | Plugin `code-review` | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Ver su repositorio | Se instala como plugin; no se copia al repo |
 

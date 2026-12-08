@@ -1,0 +1,101 @@
+name: CI
+
+# Lint -> tests + cobertura -> exportación web (artefacto + GitHub Pages).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "gdtoolkit==4.*"
+      - name: Formato y estilo de GDScript
+        run: |
+          gdformat --check src tests
+          gdlint src tests
+      - name: Tests de las herramientas en Python
+        run: python -m unittest discover -s tools/tests
+      - name: data/ al día con balance/
+        run: python tools/csv_to_json.py --check
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+      - name: Instalar Godot
+        run: bash tools/ci/install_godot.sh ~/godot
+      - name: Importar el proyecto
+        run: ~/godot/godot --headless --path . --import
+      - name: Tests (GUT)
+        run: ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+      - name: Cobertura (mínimo 80 % en src/core y src/services)
+        run: python tools/check_coverage.py --min 80 --godot ~/godot/godot
+
+  web:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # publica en la rama gh-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-web
+      - name: Instalar Godot y plantillas web
+        run: bash tools/ci/install_godot.sh ~/godot --web-templates
+      - name: Exportar a web
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --path . --import
+          ~/godot/godot --headless --path . --export-release "Web" build/web/index.html
+          test -f build/web/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: build/web
+      - name: Publicar en GitHub Pages (main en la raíz, cada PR en pr-N/)
+        env:
+          TARGET: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || '.' }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$url" gh-pages >/dev/null; then
+            git clone --depth 1 --branch gh-pages "$url" pages
+          else
+            git init -b gh-pages pages && git -C pages remote add origin "$url"
+          fi
+          if [ "$TARGET" = "." ]; then
+            # main: sustituye la raíz pero conserva las carpetas de las PR
+            find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name 'pr-*' -exec rm -rf {} +
+          else
+            rm -rf "pages/$TARGET"
+          fi
+          mkdir -p "pages/$TARGET"
+          cp -r build/web/. "pages/$TARGET/"
+          touch pages/.nojekyll
+          git -C pages add -A
+          git -C pages commit -q -m "Web: ${{ github.sha }} -> $TARGET" || exit 0
+          git -C pages push origin gh-pages
