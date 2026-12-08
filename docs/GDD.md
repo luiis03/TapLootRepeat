@@ -223,7 +223,7 @@ Los valores viven en `balance/*.csv` (fuente de verdad); aquí solo la forma de 
 |---|---|---|
 | Vida, daño y oro del enemigo | base × crecimiento^(fase − 1) | `params.csv` (`enemy_*`) |
 | Enemigos por fase | min(5 + fase / 2, 10) | código (`Balance.enemies_in_phase`) |
-| Jefe (tras las fases 10, 20…) | vida ×12 y oro ×10 del enemigo de su fase | `params.csv` (`boss_*`) |
+| Jefe (tras las fases 10, 20…) | vida y oro del enemigo de su fase × el de su zona (×12/×10 en la zona 1) | `zones.csv` |
 | Daño de toque y automático | (base + mejoras) × (1 + arco %) × (1 + talento) | `params.csv`, `upgrades.csv`, `talents.csv` |
 | Coste de mejora | base × crecimiento^nivel | `upgrades.csv` |
 | Combo | 20 toques → golpe ×10; decae 4 toques/s tras 1 s sin tocar | `params.csv` (`combo_*`) |
@@ -241,6 +241,22 @@ Detalle completo, fórmulas y valores en `docs/superpowers/specs/2026-12-08-hito
 - **Armadura:** reducción `a/(1+a)`, con `a` relativo a la fase en que cayó la pieza; el equipo viejo pierde valor al avanzar.
 - **Jefes:** sueltan 1–3 objetos desde Tallado; el primer jefe garantiza un Rúnico, y tras 12 jefes sin Saga llega una.
 - **Desguace:** da Astillas, Vetas y Polvo rúnico (no oro). El ascenso llega solo hasta Rúnico. Los materiales se pierden en la Siega.
+
+## Decisiones del hito 3
+Detalle en `docs/superpowers/specs/2026-12-08-hito-3-acto-1-design.md`; números en `balance/zones.csv` y `params.csv`.
+- **Acto 1 (Otoño):**
+
+  | Zona | Jefe | Mecánicas |
+  |---|---|---|
+  | Campos de cosecha | Macho del Grano | campana |
+  | La aldea | Tomte furioso | campana + puntos débiles |
+  | Linde del bosque | Huldra | espinas + segunda fase con curación |
+  | Granero viejo | **El Espantapájaros** | las cuatro |
+
+- **Puntos débiles:** una runa en cabeza, pecho o piernas; tocarla hace ×5.
+- **Espinas:** tocar durante las espinas daña a la arquera, pero el automático sigue.
+- **Segunda fase:** por debajo del 50 % de vida, el jefe se cura un 1 % por segundo.
+- **Tras la fase 40:** las zonas se repiten en ciclo hasta el Acto 2. Vencer al Espantapájaros celebra el fin del acto; el Solsticio llegará más adelante.
 
 ## Pendientes / próximas preguntas
 - Fórmulas de defensa y curvas de economía a largo plazo (más allá del prototipo).

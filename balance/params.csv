@@ -17,8 +17,6 @@ combo_taps,20,toques para llenar la barra de combo
 combo_decay_delay_s,1,segundos sin tocar antes de que se vacíe
 combo_decay_per_s,4,toques que se vacían por segundo
 combo_multiplier,10,golpe de combo = N veces el daño de toque
-boss_hp_mult,12,vida del jefe = N veces la del enemigo de su fase
-boss_gold_mult,10,oro del jefe = N veces el del enemigo de su fase
 bell_interval_s,8,segundos entre campanas del jefe
 bell_warning_s,1.5,aviso antes del golpe fuerte (s)
 bell_hit_pct,40,golpe fuerte (% de la vida máxima de la arquera)
@@ -72,3 +70,12 @@ fenrir_heal_pct,20,% del daño efectivo de cada mordisco que cura a la arquera
 fenrir_heal_pct_divine,30,Hambre de Fenrir (Divino)
 fenrir_heal_cap_pct,2,tope de curación por mordisco (% vida máxima)
 fenrir_heal_cap_pct_divine,3,tope de curación por mordisco (Divino)
+weak_every_s,6,puntos débiles: cada cuántos segundos aparece una runa
+weak_duration_s,2.5,segundos que dura la runa
+weak_mult,5,un toque en la runa hace N veces el daño
+thorns_every_s,11,espinas: segundos entre espinas
+thorns_warning_s,1,aviso antes de las espinas (s)
+thorns_duration_s,3,segundos que duran las espinas
+thorns_reflect_pct,4,cada toque con espinas quita este % de la vida máxima de la arquera
+heal_phase_at_pct,50,el jefe cambia de fase al bajar de este % de vida
+boss_heal_pct_per_s,1,curación del jefe en su segunda fase (% de su vida máxima por segundo)
