@@ -11,6 +11,7 @@
 | Plataforma | **Móvil en vertical** primero (Android/iOS); Steam con ventana vertical más adelante |
 | Negocio | **Gratis con anuncios opcionales** (x2 loot, revivir, bonus offline). Opcional: compra única "quitar anuncios". Nada de pay-to-win |
 | Duración | **Historia con final** (~40–60 h) y después **modo infinito por temporadas** con recompensas permanentes |
+| Temporadas | **Personaje de temporada:** cada ~6–8 semanas se empieza una arquera nueva con una regla especial (p. ej. "los críticos congelan"). Al acabar, sus Sagas y recompensas pasan a la cuenta principal |
 | Tono / mundo | **Folklore nórdico** (runas, Nueve Mundos, criaturas del folklore escandinavo) |
 | Protagonista | **La arquera** (jugadora) |
 | Antagonista | **El espantapájaros**: enemigo o jefe recurrente, posible antagonista principal |
@@ -25,6 +26,7 @@
 - **El enemigo pega.** La arquera tiene vida y defensa, y puede morir.
 - **3–4 habilidades activas** con tiempo de recarga, cada una con su animación pintada. Se pueden automatizar más adelante.
 - **Activo frente a idle:** tocar rinde **×3–5** más que el automático. El juego avanza solo y hay progreso sin conexión (con un tope de horas).
+- **Sin conexión:** la arquera repite la fase más alta que supera con seguridad. Gana oro, experiencia y algo de loot, pero **no avanza ni muere**. Los jefes nunca se hacen sin conexión.
 
 ### Dificultad
 - **Muros de daño** que obligan a reiniciar.
@@ -62,20 +64,38 @@
 - **Animación mixta:**
   - Esqueleto 2D sutil para el reposo (respiración, capa y trenza al viento).
   - 2–4 poses pintadas por ataque, con zoom de cámara, destellos y partículas de pincel.
-- **Producción: generación por IA**. Hace falta un proceso de coherencia de personaje (ver Pendientes).
+- **Producción: generación por IA.**
+  - **Coherencia:** hoja de personaje (frente, perfil, poses) generada desde el concepto y **LoRA** entrenado de la arquera, de cada jefe y del estilo de brocha.
+  - Las poses se generan con las piezas separables (brazos, capa, trenza) para montar el esqueleto.
 - **Composición:** arquera a la izquierda y enemigo a la derecha, de cuerpo entero, en el ~60 % superior de la pantalla. La interfaz va abajo en pestañas.
 
+## 5b. Sonido
+- **Folk nórdico:** nyckelharpa, tambores de marco, cantos *kulning*, cuerno. Atmósfera ritual que sube de intensidad en los jefes.
+- La **campana del espantapájaros** sirve como motivo musical y como aviso de sus golpes.
+
 ## 6. Tecnología
-*(Pendiente)*
+
+| Tema | Decisión |
+|---|---|
+| Motor | **Godot 4** |
+| Lenguaje | **GDScript** con tipado estático |
+| Números | Clase propia de **números enormes** (mantisa y exponente, sin límite) con sufijos K/M/B/T/aa/ab… y opción de notación científica |
+| Datos | Objetos, enemigos, atributos y jefes definidos en archivos de datos, no en el código *(por confirmar)* |
+| Guardado | Local + **copia en la nube** (Google Play Games / Game Center) + **clasificaciones de temporada** |
+| Privacidad | **Datos mínimos:** solo un nombre de usuario (y el identificador técnico imprescindible) para las clasificaciones. Sin analítica invasiva ni perfiles de usuario. Los anuncios se configuran en modo no personalizado |
+| Idiomas | **Español + inglés** desde el día 1, con todos los textos en tablas de traducción |
 
 ## 7. Producción
-*(Pendiente)*
+
+- **Equipo:** el autor dirige y supervisa (no programa, pero tiene conocimientos); **Claude escribe el código** y lo explica.
+- **Arte y música:** generados con IA.
+- **Hito 1: prototipo gris de combate.**
+  - Arte provisional: el concepto recortado.
+  - Toque, combo y ataque automático; un enemigo que pega.
+  - Una zona con un jefe que tenga una mecánica.
+  - Loot básico y un reinicio.
+  - **Objetivo:** comprobar que es divertido antes de producir arte.
+- **Estrategia de lanzamiento:** **acceso anticipado o beta abierta pronto**, en cuanto el bucle sea divertido, y crecer con la comunidad.
 
 ## Pendientes / próximas preguntas
-- Sonido y música.
-- Motor, números grandes, datos, partidas guardadas, idiomas.
-- Equipo, plazos, primer hito (vertical slice).
-- Detalle de las temporadas del modo infinito.
-- Proceso de IA para mantener coherentes a los personajes y separar las piezas para el esqueleto.
-- ¿Se puede morir estando sin conexión?
 - Fórmulas de daño, curvas de economía, lista de atributos, catálogo de jefes.
