@@ -22,6 +22,11 @@ var auto_scrap := -1
 var saga_pity := 0
 ## Jefes vencidos en toda la partida (el primero garantiza un Rúnico).
 var bosses_beaten := 0
+## Salón de Sagas: efecto -> {"tier": 1 Saga / 2 Divino, "slot": hueco donde se descubrió}.
+## Sobrevive a la Siega.
+var hall := {}
+## Efecto del Salón con el que empezar el próximo ciclo; "" = ninguno.
+var hall_start := ""
 var seeds := 0
 ## id de talento de Yggdrasil -> nivel.
 var talents := {}
@@ -57,6 +62,8 @@ func to_dict() -> Dictionary:
 		"auto_scrap": auto_scrap,
 		"saga_pity": saga_pity,
 		"bosses_beaten": bosses_beaten,
+		"hall": hall.duplicate(true),
+		"hall_start": hall_start,
 		"seeds": seeds,
 		"talents": talents.duplicate(),
 		"harvests": harvests,
@@ -88,6 +95,15 @@ static func from_dict(data: Dictionary) -> GameState:
 	state.auto_scrap = int(data.get("auto_scrap", -1))
 	state.saga_pity = int(data.get("saga_pity", 0))
 	state.bosses_beaten = int(data.get("bosses_beaten", 0))
+	var hall: Variant = data.get("hall", {})
+	if hall is Dictionary:
+		for effect: Variant in hall:
+			var entry: Variant = hall[effect]
+			if entry is Dictionary and str(effect) in Loot.SAGA_EFFECTS:
+				state.hall[str(effect)] = {
+					"tier": int(entry.get("tier", 1)), "slot": str(entry.get("slot", ""))
+				}
+	state.hall_start = str(data.get("hall_start", ""))
 	state.seeds = int(data.get("seeds", 0))
 	state.talents = _int_dict(data.get("talents", {}))
 	state.harvests = int(data.get("harvests", 0))

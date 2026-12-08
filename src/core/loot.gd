@@ -37,7 +37,12 @@ static func roll_rarity(
 
 ## Objeto nuevo de la rareza y nivel dados; sin hueco, se sortea entre los 6.
 static func make_item(
-	balance: Balance, rng: RandomNumberGenerator, rarity: String, level: int, slot := ""
+	balance: Balance,
+	rng: RandomNumberGenerator,
+	rarity: String,
+	level: int,
+	slot := "",
+	hall := {},
 ) -> Item:
 	var item := Item.new()
 	var slots := balance.slot_ids()
@@ -51,7 +56,10 @@ static func make_item(
 		var id: String = pool.pop_at(rng.randi_range(0, pool.size() - 1))
 		item.stats[id] = roll_stat(balance, rng, id, rarity, level)
 	if rarity in ["saga", "divino"]:
-		item.saga = SAGA_EFFECTS[rng.randi_range(0, SAGA_EFFECTS.size() - 1)]
+		var weights := {}
+		for effect in SAGA_EFFECTS:  # los aún no descubiertos pesan más
+			weights[effect] = 1.0 if hall.has(effect) else balance.param("undiscovered_saga_weight")
+		item.saga = _pick(rng, weights)
 	return item
 
 
@@ -66,11 +74,11 @@ static func roll_stat(
 
 ## Objeto de un enemigo normal, o null si no suelta nada.
 static func roll_enemy(
-	balance: Balance, rng: RandomNumberGenerator, phase: int, find_pct: float
+	balance: Balance, rng: RandomNumberGenerator, phase: int, find_pct: float, hall := {}
 ) -> Item:
 	if rng.randf() >= drop_chance(balance, find_pct):
 		return null
-	return make_item(balance, rng, roll_rarity(balance, rng, phase, false), phase)
+	return make_item(balance, rng, roll_rarity(balance, rng, phase, false), phase, "", hall)
 
 
 ## Objetos del jefe (1–3). El primer jefe de la partida da al menos un Rúnico, y tras
@@ -96,7 +104,7 @@ static func roll_boss(
 	state.bosses_beaten += 1
 	var items: Array[Item] = []
 	for r in rarities:
-		items.append(make_item(balance, rng, r, state.phase))
+		items.append(make_item(balance, rng, r, state.phase, "", state.hall))
 	return items
 
 

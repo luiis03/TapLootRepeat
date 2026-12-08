@@ -44,11 +44,21 @@ static func armor_reduction(state: GameState, balance: Balance, phase: int) -> f
 	return minf(a / (1.0 + a), balance.param("armor_cap_pct") / 100.0)
 
 
-## (base + mejoras) × (1 + equipo %) × (1 + talento)
+## Nivel del efecto Saga en el equipo: 0 sin él, 1 Saga, 2 Divino (el mejor, no se acumulan).
+static func saga_tier(state: GameState, effect: String) -> int:
+	var tier := 0
+	for item: Item in state.equipped.values():
+		if item.saga == effect:
+			tier = maxi(tier, 2 if item.rarity == "divino" else 1)
+	return tier
+
+
+## (base + mejoras) × (1 + equipo %) × (1 + talento) × Salón de Sagas
 static func _damage(
 	state: GameState, balance: Balance, id: String, base_key: String, gear_stat: String
 ) -> BigNum:
 	var flat := balance.param(base_key) + balance.upgrade_bonus(id, state.level(id))
 	var gear := 1.0 + stat(state, balance, gear_stat) / 100.0
 	var mult := gear * (1.0 + balance.talent_bonus(id, state.talent(id)))
+	mult *= Hall.damage_mult(state, balance)
 	return BigNum.from_float(flat * mult)

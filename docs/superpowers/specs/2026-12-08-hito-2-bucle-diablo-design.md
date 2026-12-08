@@ -140,6 +140,7 @@ Llegan además las dos primeras invocaciones activas.
   - Orden: toque → flecha → combo.
   - La flecha no llena el combo.
   - El contador pasa de un enemigo a otro y se pone a 0 al morir.
+  - Si el toque ya mató, la flecha se suma al daño sobrante que recoge Thor; sin Thor, se pierde.
 - **Ira de Thor:**
   - Al matar, el 50 % del daño sobrante (100 % en Divino) se guarda como carga.
   - La carga se aplica en el tick en que aparece el siguiente enemigo, con el evento `thor_hit`.

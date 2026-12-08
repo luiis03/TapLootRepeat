@@ -45,3 +45,16 @@ crit_mult_base,1.5,multiplicador base del crítico
 armor_k_growth,1.4,crecimiento de K por fase
 armor_cap_pct,75,tope de reducción por armadura (%)
 leech_cap_pct_per_tick,0.5,tope de curación por robo de vida por paso (% vida máxima)
+reforge_gold_mult,5,coste de reforja = N × oro de un enemigo del nivel del objeto
+reforge_growth,1.5,el coste de reforja se multiplica por esto en cada reforja del objeto
+hall_saga_bonus,5,daño % permanente por cada Saga distinta en el Salón
+hall_divine_bonus,10,daño % permanente si esa Saga también se descubrió en Divino
+undiscovered_saga_weight,3,peso de los efectos Saga aún no descubiertos al sortear
+ullr_every,10,Flecha de Ullr: cada N toques que aciertan
+ullr_every_divine,7,Flecha de Ullr (Divino)
+ullr_mult,3,daño de la flecha = N veces el daño final del toque
+thor_carry_pct,50,Ira de Thor: % del daño sobrante que pasa al siguiente enemigo
+thor_carry_pct_divine,100,Ira de Thor (Divino)
+skadi_freeze_s,2,Aliento de Skadi: segundos de congelación tras el golpe de combo
+skadi_freeze_s_divine,3,Aliento de Skadi (Divino)
+skadi_immune_s,4,inmunidad al hielo tras una congelación (s)

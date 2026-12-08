@@ -3,6 +3,8 @@ extends Control
 
 const UpgradesTab := preload("res://src/game/ui/upgrades_tab.gd")
 const EquipmentTab := preload("res://src/game/ui/equipment_tab.gd")
+const ForgeTab := preload("res://src/game/ui/forge_tab.gd")
+const HallTab := preload("res://src/game/ui/hall_tab.gd")
 const TalentsTab := preload("res://src/game/ui/talents_tab.gd")
 
 var _balance := Balance.load_default()
@@ -15,14 +17,25 @@ var _view: BattleView
 var _tabs := TabContainer.new()
 var _upgrades: UpgradesTab
 var _gear_dirty := true
+## La Herrería solo muestra lo equipado y el Salón solo cambia con una Saga nueva: se
+## reconstruyen aparte para no comerse toques cada vez que algo cae al inventario.
+var _forge_dirty := true
+var _hall_dirty := true
+## Reforja y ascenso con su propio generador, para no alterar la secuencia del botín.
+var _forge_rng := RandomNumberGenerator.new()
 var _equipment: EquipmentTab
+var _forge: ForgeTab
+var _hall: HallTab
 var _talents: TalentsTab
 
 
 func _ready() -> void:
 	_state = _save.load_state()
 	Inventory.drop_unknown(_state, _balance)
+	for item: Item in _state.equipped.values() + _state.inventory:  # partidas de antes del Salón
+		Hall.record(_state, item)
 	_rng.seed = _state.rng_seed
+	_forge_rng.seed = hash("forge:%d" % _state.rng_seed)
 	_step = FixedStep.new(_balance.param("tick_s"))
 	_build_ui()
 	_new_battle()
@@ -61,6 +74,8 @@ func _handle(events: Array[Dictionary]) -> bool:
 			"loot":
 				needs_save = true
 				_gear_dirty = true
+				_forge_dirty = _forge_dirty or e["result"] == "equipped"
+				_hall_dirty = _hall_dirty or e["item"].saga != ""
 				dirty = true
 	if needs_save:
 		_save.save(_state)
@@ -70,6 +85,8 @@ func _handle(events: Array[Dictionary]) -> bool:
 func _new_battle() -> void:
 	_battle = Battle.new(_state, _balance, _rng)
 	_gear_dirty = true
+	_forge_dirty = true
+	_hall_dirty = true
 	_refresh_tabs()
 
 
@@ -89,6 +106,7 @@ func _on_bought() -> void:
 
 func _on_gear_changed() -> void:
 	_gear_dirty = true
+	_forge_dirty = true
 	_on_bought()
 
 
@@ -103,6 +121,13 @@ func _refresh_tabs() -> void:
 	if _gear_dirty:
 		_gear_dirty = false
 		_equipment.refresh()
+	if _forge_dirty:
+		_forge_dirty = false
+		_forge.refresh()
+	if _hall_dirty:
+		_hall_dirty = false
+		_hall.refresh()
+	_forge.update_costs()
 	_talents.refresh()
 
 
@@ -125,18 +150,19 @@ func _build_ui() -> void:
 	_upgrades.changed.connect(_on_bought)
 	_equipment = _add_tab(EquipmentTab.new(), "Equipo")
 	_equipment.changed.connect(_on_gear_changed)
-	_add_tab(VBoxContainer.new(), "Herrería")
+	_forge = _add_tab(ForgeTab.new(), "Herrería")
+	_forge.changed.connect(_on_gear_changed)
 	_talents = _add_tab(TalentsTab.new(), "Yggdrasil")
 	_talents.changed.connect(_on_bought)
 	_talents.harvested.connect(_on_harvested)
-	_add_tab(VBoxContainer.new(), "Salón")
-	_tabs.set_tab_disabled(2, true)
-	_tabs.set_tab_disabled(4, true)
+	_hall = _add_tab(HallTab.new(), "Salón")
+	_hall.changed.connect(_on_bought)
 
 
 func _add_tab(tab: VBoxContainer, title: String) -> VBoxContainer:
 	tab.name = title
 	tab.set("state", _state)
 	tab.set("balance", _balance)
+	tab.set("rng", _forge_rng)
 	_tabs.add_child(tab)
 	return tab

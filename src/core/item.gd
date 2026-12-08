@@ -9,11 +9,18 @@ var level := 1
 var stats := {}
 ## id del efecto Saga, o "" si no tiene.
 var saga := ""
+## Veces que se ha reforjado (encarece la siguiente).
+var reforges := 0
 
 
 func to_dict() -> Dictionary:
 	return {
-		"slot": slot, "rarity": rarity, "level": level, "stats": stats.duplicate(), "saga": saga
+		"slot": slot,
+		"rarity": rarity,
+		"level": level,
+		"stats": stats.duplicate(),
+		"saga": saga,
+		"reforges": reforges,
 	}
 
 
@@ -30,4 +37,5 @@ static func from_dict(data: Variant) -> Item:
 	for key: Variant in data["stats"]:
 		item.stats[str(key)] = float(data["stats"][key])
 	item.saga = str(data.get("saga", ""))
+	item.reforges = int(data.get("reforges", 0))
 	return item

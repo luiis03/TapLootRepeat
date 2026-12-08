@@ -18,6 +18,9 @@ func test_round_trip_keeps_everything() -> void:
 	state.auto_scrap = 1
 	state.saga_pity = 7
 	state.bosses_beaten = 9
+	state.hall = {"ullr": {"tier": 2, "slot": "boots"}}
+	state.hall_start = "ullr"
+	bow.reforges = 3
 	state.seeds = 40
 	state.talents = {"gold": 2}
 	state.harvests = 3
@@ -37,6 +40,9 @@ func test_round_trip_keeps_everything() -> void:
 	assert_eq(copy.auto_scrap, 1)
 	assert_eq(copy.saga_pity, 7)
 	assert_eq(copy.bosses_beaten, 9)
+	assert_eq(copy.hall, {"ullr": {"tier": 2, "slot": "boots"}})
+	assert_eq(copy.hall_start, "ullr")
+	assert_eq(copy.equipped["bow"].reforges, 3)
 	assert_eq(copy.seeds, 40)
 	assert_eq(copy.talent("gold"), 2)
 	assert_eq(copy.harvests, 3)
@@ -59,6 +65,13 @@ func test_old_save_with_bow_pct_loads_without_bow() -> void:
 	var state := GameState.from_dict({"phase": 7, "bow_pct": 30.0})
 	assert_eq(state.phase, 7)
 	assert_true(state.equipped.is_empty())
+
+
+func test_unknown_hall_effects_are_skipped() -> void:
+	var state := GameState.from_dict(
+		{"hall": {"ullr": {"tier": 1}, "loki": {"tier": 2}, "thor": 3}}
+	)
+	assert_eq(state.hall.keys(), ["ullr"])
 
 
 func test_corrupt_items_are_skipped() -> void:

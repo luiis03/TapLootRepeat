@@ -51,4 +51,9 @@ static func harvest(state: GameState, balance: Balance) -> int:
 	state.equipped = {}
 	state.inventory.clear()
 	state.materials = {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("hall:%d:%d" % [state.rng_seed, state.harvests])
+	var start := Hall.start_item(state, balance, rng)
+	if start != null:
+		state.equipped[start.slot] = start
 	return seeds
