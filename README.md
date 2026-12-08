@@ -4,5 +4,5 @@ Idle "tap to riches" con loot estilo Diablo y reinicios, en un mundo de folklore
 
 - Diseño: [`docs/GDD.md`](docs/GDD.md)
 - Herramientas: [`docs/TOOLING.md`](docs/TOOLING.md)
-- Instalación en Windows: [`docs/SETUP-PC.md`](docs/SETUP-PC.md)
+- Configuración del entorno: abre Claude Code en el repo; se configura solo con [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)
 - Instrucciones para Claude Code: [`CLAUDE.md`](CLAUDE.md)

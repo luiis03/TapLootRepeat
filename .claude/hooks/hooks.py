@@ -69,15 +69,42 @@ def edited_paths(payload: dict) -> list[str]:
     return [p for p in paths if p]
 
 
+LOCAL_STATE = PROJECT_DIR / ".claude" / "skord.local.json"  # lo escribe tools/setup/setup-windows.ps1
+
+
+def local_state() -> dict:
+    try:
+        return json.loads(LOCAL_STATE.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+
+
 def find_godot() -> str | None:
-    env = os.environ.get("GODOT")
-    if env and (Path(env).is_file() or shutil.which(env)):
-        return env
+    candidates = [os.environ.get("GODOT"), local_state().get("godot")]
+    if os.environ.get("LOCALAPPDATA"):
+        candidates.append(str(Path(os.environ["LOCALAPPDATA"]) / "Skord" / "Godot" / GODOT_VERSION
+                              / f"Godot_v{GODOT_VERSION}-stable_win64_console.exe"))
+    for cand in candidates:
+        if cand and (Path(cand).is_file() or shutil.which(cand)):
+            return cand
     for name in ("godot", "godot4", "Godot", "godot.exe"):
         found = shutil.which(name)
         if found:
             return found
     return None
+
+
+def gdtool(tool: str) -> list[str] | None:
+    """Comando para gdformat/gdlint: primero como módulo del Python actual (no depende del PATH)."""
+    module = {"gdformat": "gdtoolkit.formatter", "gdlint": "gdtoolkit.linter"}[tool]
+    try:
+        import importlib.util
+        if importlib.util.find_spec(module):
+            return [sys.executable, "-m", module]
+    except ImportError:
+        pass
+    found = shutil.which(tool)
+    return [found] if found else None
 
 
 def run(cmd: list[str], timeout: int = 120) -> subprocess.CompletedProcess:
@@ -94,7 +121,7 @@ def tail(text: str, lines: int = 40) -> str:
 # --------------------------------------------------------------------------- hooks
 
 def cmd_session_start(_: dict) -> int:
-    notes = []
+    notes, missing = [], []
     godot = find_godot()
     if godot:
         try:
@@ -103,23 +130,38 @@ def cmd_session_start(_: dict) -> int:
             version = "?"
         notes.append(f"godot: {version}")
         if not version.startswith(GODOT_VERSION):
-            notes.append(f"AVISO: el proyecto fija Godot {GODOT_VERSION}; usa esa versión.")
+            notes.append(f"AVISO: el proyecto fija Godot {GODOT_VERSION}.")
+            missing.append(f"Godot {GODOT_VERSION}")
     else:
-        notes.append(f"AVISO: Godot no encontrado. Define la variable GODOT con la ruta al "
-                     f"ejecutable de consola de Godot {GODOT_VERSION} (ver docs/SETUP-PC.md).")
+        missing.append(f"Godot {GODOT_VERSION}")
 
-    if not shutil.which("gdformat"):
+    if not gdtool("gdformat"):
         if os.environ.get("CLAUDE_CODE_REMOTE") == "true":
             res = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gdtoolkit==4.*"],
                                  capture_output=True, text=True)
             notes.append("gdtoolkit instalado." if res.returncode == 0
                          else "AVISO: no se pudo instalar gdtoolkit.")
         else:
-            notes.append('AVISO: gdtoolkit no instalado: pip install "gdtoolkit==4.*"')
+            missing.append("gdtoolkit")
+    else:
+        notes.append("gdtoolkit: ok")
+
+    state = local_state()
+    if os.name == "nt" and not state.get("complete"):
+        missing.append("estado de configuración (.claude/skord.local.json)")
+    pending_user = [k for k, v in (state.get("user_steps") or {}).items() if not v]
 
     if not (PROJECT_DIR / "project.godot").exists():
         notes.append("Aún no existe project.godot (se crea en el hito 0).")
-    print("Skörd — estado del entorno:\n- " + "\n- ".join(notes))
+
+    if missing and os.environ.get("CLAUDE_CODE_REMOTE") != "true":
+        print("ENTORNO SIN CONFIGURAR. Falta: " + ", ".join(missing) + ".\n"
+              "Antes de cualquier otra tarea, lee y ejecuta docs/BOOTSTRAP.md "
+              "(hazlo tú; no le pidas al autor que siga una guía).")
+    elif pending_user:
+        print("Configuración casi lista. Pasos del autor pendientes: " + ", ".join(pending_user)
+              + ". Recuérdaselos brevemente (ver docs/BOOTSTRAP.md, paso 4).")
+    print("Skörd — estado del entorno:\n- " + "\n- ".join(notes or ["(sin datos)"]))
     return 0
 
 
@@ -142,11 +184,12 @@ def cmd_format(payload: dict) -> int:
         if rel and rel.endswith(".gd") and not rel.startswith("addons/") \
                 and (PROJECT_DIR / rel).is_file():
             gd_files.append(rel)
-    if not gd_files or not shutil.which("gdformat"):
+    fmt, lint_cmd = gdtool("gdformat"), gdtool("gdlint")
+    if not gd_files or not fmt:
         return 0
-    run(["gdformat", *gd_files])
-    if shutil.which("gdlint"):
-        lint = run(["gdlint", *gd_files])
+    run([*fmt, *gd_files])
+    if lint_cmd:
+        lint = run([*lint_cmd, *gd_files])
         if lint.returncode != 0:
             print("gdlint encontró problemas; corrígelos:\n"
                   + tail(lint.stdout + lint.stderr), file=sys.stderr)

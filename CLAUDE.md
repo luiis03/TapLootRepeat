@@ -1,11 +1,13 @@
 # Skörd: An Idle Saga — instrucciones para Claude
 
+> **Primera sesión en un equipo nuevo:** si el hook de inicio dice **"ENTORNO SIN CONFIGURAR"**, ejecuta tú [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md) antes de cualquier otra cosa, aunque el autor pida otra tarea (díselo en una línea). No le des guías de instalación: lo haces tú y solo le pides lo que exige su mano.
+
 Juego para **móvil en vertical**: un "tap to riches" con loot estilo Diablo y reinicios idle, en un mundo de **folklore nórdico** pintado a brocha. Motor **Godot 4.7.2**, lenguaje **GDScript**. El autor **dirige y supervisa** (no programa); **Claude escribe el código y lo explica**.
 
 ## Lee primero
 - `docs/GDD.md`: todas las decisiones de diseño. **Son decisiones cerradas:** no las cambies por tu cuenta; si algo choca, pregunta.
 - `docs/TOOLING.md`: herramientas, plugins, skills, hooks y flujo de arte.
-- `docs/SETUP-PC.md`: instalación del entorno en el PC del autor (Windows).
+- `docs/BOOTSTRAP.md`: configuración automática del entorno (la ejecutas tú).
 - `docs/art/concepto-maestro.png`: concepto de arte maestro.
 
 ## Cómo trabajar con el autor
