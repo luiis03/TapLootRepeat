@@ -18,7 +18,9 @@ func _init(path: String = "user://save.json") -> void:
 ## Escribe en un temporal y lo renombra, para no dejar nunca una partida a medias.
 ## Apunta la hora para calcular el progreso sin conexión al volver.
 func save(state: GameState) -> bool:
-	state.last_seen = int(Time.get_unix_time_from_system())
+	# anti-trampas básico: si el reloj se atrasó, se conserva la hora más alta; adelantarlo y
+	# volver atrás no da más horas sin conexión hasta que el tiempo real la alcance
+	state.last_seen = maxi(state.last_seen, int(Time.get_unix_time_from_system()))
 	DirAccess.make_dir_recursive_absolute(_path.get_base_dir())
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)

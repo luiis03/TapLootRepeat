@@ -133,5 +133,5 @@ El primer pase del simulador mostró un muro. El daño y la vida de las mejoras 
 
 ## Pendiente conocido
 
-- **Pestaña oculta en la web:** el tiempo con la pestaña oculta no da progreso sin conexión, porque el navegador no avisa de la pausa. Escuchar el foco daría doble ganancia en el escritorio, donde el juego sigue corriendo sin foco. Se resolverá con la exportación móvil.
-- **Reloj adelantado:** adelantar la hora del dispositivo da hasta 8 h de ganancia en cada apertura. La validación anti-trampas del GDD §7 queda para la beta.
+- **Pestaña oculta en la web:** resuelto. Un hueco de más de 60 s entre fotogramas (pestaña oculta, app parada) cuenta como ausencia. Si el aviso de vuelta del sistema ya la cobró, no se paga dos veces.
+- **Reloj adelantado:** mitigado. Al guardar se conserva la hora más alta, así que adelantar el reloj y volverlo atrás no da más horas hasta que el tiempo real la alcanza. Adelantarlo una y otra vez sigue dando ganancia: la validación anti-trampas completa (GDD §7) queda para la beta.

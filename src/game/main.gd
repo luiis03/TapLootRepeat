@@ -27,6 +27,8 @@ var _equipment: EquipmentTab
 var _forge: ForgeTab
 var _hall: HallTab
 var _talents: TalentsTab
+## El hueco de tiempo de la vuelta ya se cobró en RESUMED.
+var _gap_paid := false
 
 
 func _ready() -> void:
@@ -43,6 +45,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# Un hueco largo entre fotogramas (pestaña web oculta, app parada) cuenta como ausencia;
+	# si ya se cobró al volver (RESUMED), se descarta para no pagarlo dos veces.
+	if delta >= _balance.param("offline_min_s"):
+		if not _gap_paid:
+			_collect_offline(mini(int(delta), int(_balance.param("offline_cap_h") * 3600.0)))
+		_gap_paid = false
+		return
+	_gap_paid = false
 	var dirty := false
 	for i in _step.advance(delta):
 		dirty = _handle(_battle.tick()) or dirty
@@ -57,12 +67,15 @@ func _notification(what: int) -> void:
 			_save.save(_state)
 	elif what == NOTIFICATION_APPLICATION_RESUMED and _battle != null:
 		_collect_offline()
+		_gap_paid = true
 
 
-## Progreso sin conexión desde el último guardado: lo suma, guarda y lo cuenta en un aviso.
-func _collect_offline() -> void:
-	var now := int(Time.get_unix_time_from_system())
-	var gains := Offline.apply(_state, _balance, Offline.elapsed(_state, _balance, now))
+## Progreso sin conexión: por defecto desde el último guardado; o `seconds` dados. Lo suma,
+## guarda y lo cuenta en un aviso.
+func _collect_offline(seconds := -1) -> void:
+	if seconds < 0:
+		seconds = Offline.elapsed(_state, _balance, int(Time.get_unix_time_from_system()))
+	var gains := Offline.apply(_state, _balance, seconds)
 	_save.save(_state)
 	if gains.is_empty():
 		return
@@ -70,7 +83,7 @@ func _collect_offline() -> void:
 	_forge_dirty = true
 	_hall_dirty = true
 	_refresh_tabs()
-	var seconds: int = gains["seconds"]
+	seconds = gains["seconds"]
 	var dialog := AcceptDialog.new()
 	dialog.title = "Mientras no estabas"
 	dialog.dialog_text = (

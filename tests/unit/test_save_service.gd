@@ -68,6 +68,14 @@ func test_version_1_save_loads_without_the_old_bow() -> void:
 	assert_false(FileAccess.file_exists(DIR + "/save.bad.json"))
 
 
+func test_save_keeps_a_later_last_seen_when_the_clock_goes_back() -> void:
+	var state := GameState.new()
+	var future := int(Time.get_unix_time_from_system()) + 8 * 3600
+	state.last_seen = future
+	SaveService.new(PATH).save(state)
+	assert_eq(state.last_seen, future)
+
+
 func test_saved_file_is_version_3_and_stamps_the_time() -> void:
 	var state := GameState.new()
 	SaveService.new(PATH).save(state)
