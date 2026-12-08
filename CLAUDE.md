@@ -51,5 +51,6 @@ Se recogen los **datos mínimos**: solo el nombre de usuario (el que el jugador 
 - [x] Hito 0: proyecto Godot, GUT, CI (lint + tests + cobertura + exportación web), `bignum.gd`, `csv_to_json.py` y cobertura propia (`tools/check_coverage.py`).
 - [x] Hito 1: prototipo gris de combate (`Battle`, `Economy`, `Loot`, `SaveService`, pantalla gris jugable). Falta que el autor lo pruebe jugando.
 - [x] Hito 2: Bucle Diablo (botín y equipo, Herrería, efectos Saga, Salón de Sagas, cuervos y lobo). Diseño en `docs/superpowers/specs/2026-12-08-hito-2-bucle-diablo-design.md`. Falta que el autor lo pruebe jugando.
-- [ ] **Siguiente: hito 3.** Acto 1 completo (ver GDD §11).
+- [x] Hito 3: Acto 1 completo (4 zonas y jefes con todas las mecánicas, el Espantapájaros, progreso sin conexión y simulador `tools/simulate.gd`). Falta que el autor lo pruebe jugando.
+- [ ] **Siguiente: hito 4.** Prueba de arte (ver GDD §11).
 - [ ] En paralelo al hito 1: `/art-bible` y el primer Soul de la arquera.

@@ -85,3 +85,5 @@ offline_sample_s,60,segundos de combate real que se simulan para estimar la gran
 offline_safe_hp_pct,50,la fase es segura si la arquera no baja de este % de vida en la muestra
 offline_loot_factor,0.5,fracción de los objetos que caerían jugando
 offline_loot_cap,20,máximo de objetos por ausencia
+upgrade_milestone_every,12,cada N niveles de una mejora con hito su efecto se multiplica
+upgrade_milestone_mult,2,multiplicador de cada hito de mejora

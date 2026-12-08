@@ -28,10 +28,10 @@ func test_buy_talent_spends_seeds_and_respects_max() -> void:
 	assert_true(Economy.buy_talent(state, balance, "gold"))
 	assert_eq(state.seeds, 2)
 	assert_eq(state.talent("gold"), 1)
-	state.talents = {"gold": 5}
-	state.seeds = 100
+	state.talents = {"gold": 100}
+	state.seeds = 1000
 	assert_false(Economy.buy_talent(state, balance, "gold"))
-	assert_eq(state.seeds, 100)
+	assert_eq(state.seeds, 1000)
 
 
 func test_buy_talent_without_seeds() -> void:

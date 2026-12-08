@@ -8,8 +8,10 @@ var rng: RandomNumberGenerator
 
 func before_each() -> void:
 	balance = Balance.load_default()
+	# sin hitos de mejora: los tests cuentan el daño exacto (nivel 99 de toque = 100 de daño)
+	balance._params["upgrade_milestone_every"] = 1000000.0
 	state = GameState.new()
-	state.upgrades = {"hp": 100000}
+	state.upgrades = {"hp": 300}
 	rng = RandomNumberGenerator.new()
 	rng.seed = 7
 

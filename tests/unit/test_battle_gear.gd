@@ -10,7 +10,7 @@ func before_each() -> void:
 	balance = Balance.load_default()
 	state = GameState.new()
 	state.rng_seed = 42
-	state.upgrades = {"hp": 100000}  # que la arquera no muera durante la medida
+	state.upgrades = {"hp": 300}  # que la arquera no muera durante la medida
 	rng = RandomNumberGenerator.new()
 	rng.seed = 7
 
@@ -89,7 +89,7 @@ func test_armor_reduces_enemy_hits() -> void:
 
 func test_boss_damage_only_against_bosses() -> void:
 	_equip("amulet", {"boss_dmg": 50.0})
-	state.upgrades["tap"] = 1000000
+	state.upgrades["tap"] = 400
 	var battle := _battle_at(10)
 	var tap := ArcherStats.tap_damage(state, balance).to_float()
 	assert_almost_eq(battle.tap()[0]["amount"].to_float(), tap, 1e-6)

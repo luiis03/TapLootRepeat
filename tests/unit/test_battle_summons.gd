@@ -9,7 +9,7 @@ var rng: RandomNumberGenerator
 func before_each() -> void:
 	balance = Balance.load_default()
 	state = GameState.new()
-	state.upgrades = {"hp": 100000}
+	state.upgrades = {"hp": 300}
 	rng = RandomNumberGenerator.new()
 	rng.seed = 7
 

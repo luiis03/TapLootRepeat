@@ -92,7 +92,7 @@ func test_apply_with_no_time_gives_nothing() -> void:
 
 
 func test_farm_battle_never_meets_the_boss() -> void:
-	state.upgrades = {"tap": 1000000}
+	state.upgrades = {"tap": 400}
 	state.phase = 10
 	var rng := RandomNumberGenerator.new()
 	var battle := Battle.new(state, balance, rng)

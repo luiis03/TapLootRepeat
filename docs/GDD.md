@@ -210,7 +210,7 @@ tests/                # tests unitarios (GUT) + medición de cobertura
 | 0 | Base | Proyecto Godot, CI (tests + cobertura + exportación web), números enormes, CSV → JSON |
 | 1 | **Prototipo gris de combate** (hecho; falta probarlo jugando) | Toque, combo con decaimiento y ataque automático; enemigo que pega; 1 zona de 10 fases; 1 jefe con una mecánica y furia; loot básico; mejoras con oro; 1 Siega y Yggdrasil mínimo |
 | 2 | Bucle Diablo (hecho; falta probarlo jugando) | 6 huecos, 5 rarezas, atributos, desguace, reforja, ascenso, Salón de Sagas, primeras 2 invocaciones |
-| 3 | Acto 1 completo | 4 zonas, jefes con todas las mecánicas, el espantapájaros, progreso sin conexión, simulador de equilibrio |
+| 3 | Acto 1 completo (hecho; falta probarlo jugando) | 4 zonas, jefes con todas las mecánicas, el espantapájaros, progreso sin conexión, simulador de equilibrio |
 | 4 | Prueba de arte | LoRA de la arquera y el espantapájaros, esqueleto y poses, interfaz con la capa, sonido |
 | 5 | **Beta abierta** | Acto 1 pulido, guardado en la nube, anuncios opcionales, ES/EN |
 | 6+ | Actos 2–4, Solsticio, temporadas | Contenido en actualizaciones con la comunidad |
@@ -224,8 +224,9 @@ Los valores viven en `balance/*.csv` (fuente de verdad); aquí solo la forma de 
 | Vida, daño y oro del enemigo | base × crecimiento^(fase − 1) | `params.csv` (`enemy_*`) |
 | Enemigos por fase | min(5 + fase / 2, 10) | código (`Balance.enemies_in_phase`) |
 | Jefe (tras las fases 10, 20…) | vida y oro del enemigo de su fase × el de su zona (×12/×10 en la zona 1) | `zones.csv` |
-| Daño de toque y automático | (base + mejoras) × (1 + arco %) × (1 + talento) | `params.csv`, `upgrades.csv`, `talents.csv` |
-| Coste de mejora | base × crecimiento^nivel | `upgrades.csv` |
+| Daño de toque y automático | (base + mejoras) × (1 + equipo %) × (1 + talento) × Salón | `params.csv`, `upgrades.csv`, `talents.csv` |
+| Efecto de una mejora (hito 3) | por_nivel × nivel × 2^⌊nivel / 12⌋ en toque, automático y vida | `upgrades.csv`, `params.csv` (`upgrade_milestone_*`) |
+| Coste de mejora | base × crecimiento^nivel (×1,14 en toque, automático y vida) | `upgrades.csv` |
 | Combo | 20 toques → golpe ×10; decae 4 toques/s tras 1 s sin tocar | `params.csv` (`combo_*`) |
 | Campana, espíritu y furia | cada 8 s, aviso 1,5 s, golpe 40 % de la vida; recarga 5 s; furia desde 30 s, ×1,5 daño y ×0,85 intervalo cada 5 s | `params.csv` |
 | Loot (arco) | 8 % por enemigo (jefe siempre); (5–15) % × (1 + 0,2·(fase − 1)) | `params.csv` (`loot_*`) |
@@ -257,6 +258,20 @@ Detalle en `docs/superpowers/specs/2026-12-08-hito-3-acto-1-design.md`; números
 - **Espinas:** tocar durante las espinas daña a la arquera, pero el automático sigue.
 - **Segunda fase:** por debajo del 50 % de vida, el jefe se cura un 1 % por segundo.
 - **Tras la fase 40:** las zonas se repiten en ciclo hasta el Acto 2. Vencer al Espantapájaros celebra el fin del acto; el Solsticio llegará más adelante.
+- **Sin conexión:**
+  - Repite la fase más alta superada con seguridad, con un tope de 8 h.
+  - Se calcula con 60 s de combate real escalados al tiempo de ausencia.
+  - Da la mitad del botín, con un máximo de 20 objetos. Nunca hay jefes ni muertes.
+- **Azar guardado:** la partida guarda el estado de los generadores del botín, los críticos y la Herrería (guardado v3).
+- **Ajuste con el simulador** (`reports/simulacion.md`):
+  - Antes, las mejoras lineales chocaban con la vida exponencial de los enemigos y el bot se atascaba en la fase 16–18 durante horas.
+  - Ahora, las mejoras de toque, automático y vida **duplican su efecto cada 12 niveles** y su coste crece ×1,14 (antes ×1,15).
+  - Los talentos de Yggdrasil llegan hasta el nivel 100 (antes 5) y su efecto por nivel sigue igual.
+  - Resultado con el bot (5 toques/s):
+    - primera Siega hacia el minuto 30, en la fase 30;
+    - ciclos de 30–45 min;
+    - Acto 1 superado a las ~3,3 h;
+    - récord en la fase 48 a las 12 h.
 
 ## Pendientes / próximas preguntas
 - Fórmulas de defensa y curvas de economía a largo plazo (más allá del prototipo).

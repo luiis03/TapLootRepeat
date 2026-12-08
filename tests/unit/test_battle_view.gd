@@ -3,7 +3,7 @@ extends GutTest
 
 
 func _boss_battle(state: GameState, balance: Balance, phase: int) -> Battle:
-	state.upgrades = {"tap": 1000000000000, "hp": 1000000000000}
+	state.upgrades = {"tap": 600, "hp": 600}
 	state.phase = phase
 	var rng := RandomNumberGenerator.new()
 	var battle := Battle.new(state, balance, rng)

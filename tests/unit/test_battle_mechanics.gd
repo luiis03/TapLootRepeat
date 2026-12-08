@@ -21,7 +21,7 @@ func before_each() -> void:
 ## Batalla con el jefe de `phase` recién aparecido. Luego el toque vuelve a ser débil para
 ## que el jefe aguante.
 func _boss_at(phase: int) -> Battle:
-	state.upgrades = {"tap": 1000000000000, "hp": 1000000000000}
+	state.upgrades = {"tap": 600, "hp": 600}
 	state.phase = phase
 	state.max_phase_cycle = phase
 	var battle := Battle.new(state, balance, rng)
