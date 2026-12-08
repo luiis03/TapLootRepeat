@@ -136,13 +136,13 @@ func tap(spot := -1) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if not has_enemy():
 		return events
-	_ticks_since_tap = 0
 	if _thorns_left > 0:
 		var max_hp := ArcherStats.max_hp(_state, _balance)
 		var hurt := max_hp.mul(BigNum.from_float(_balance.param("thorns_reflect_pct") / 100.0))
 		events.append({"type": "thorns_hit", "amount": hurt})
 		_damage_archer(hurt, events)
 		return events
+	_ticks_since_tap = 0
 	var base := ArcherStats.tap_damage(_state, _balance)
 	var tap_base := base
 	if spot >= 0 and spot == weak_point:
@@ -268,12 +268,13 @@ func _boss_turn(events: Array[Dictionary]) -> void:
 		if level != fury_level:
 			fury_level = level
 			events.append({"type": "fury", "level": level})
-	if _mech.get("weak", false):
-		_weak_turn(events)
-	if _mech.get("thorns", false):
-		_thorns_turn(events)
-	if _mech.get("heal", false):
-		_heal_turn(events)
+	if _frozen_ticks == 0:  # congelado: ni runas, ni espinas, ni curación
+		if _mech.get("weak", false):
+			_weak_turn(events)
+		if _mech.get("thorns", false):
+			_thorns_turn(events)
+		if _mech.get("heal", false):
+			_heal_turn(events)
 	if _mech.get("bell", false):
 		_bell_turn(events)
 

@@ -192,3 +192,15 @@ func test_death_resets_boss_mechanics() -> void:
 	assert_true(_types(battle.tap()).has("death"))
 	assert_false(battle.thorns_active)
 	assert_false(battle.is_boss)
+
+
+func test_frozen_boss_does_not_heal_or_raise_thorns() -> void:
+	var battle := _boss_at(30)
+	_collect(battle, THORNS_TICKS - 5)
+	battle.enemy_hp = BigNum.from_float(battle.enemy_max_hp.to_float() * 0.4)
+	battle._frozen_ticks = 20
+	var before := battle.enemy_hp.to_float()
+	var types := _types(_collect(battle, 10))
+	assert_false(types.has("thorns_warning"))
+	assert_false(types.has("boss_phase"))
+	assert_true(battle.enemy_hp.to_float() <= before)
