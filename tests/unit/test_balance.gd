@@ -72,13 +72,13 @@ func test_zone_start() -> void:
 func test_upgrades() -> void:
 	assert_eq(balance.upgrade_ids(), ["tap", "auto", "hp", "ravens", "wolf"] as Array[String])
 	assert_almost_eq(balance.upgrade_cost("tap", 0).to_float(), 5.0, 1e-6)
-	assert_almost_eq(balance.upgrade_cost("tap", 2).to_float(), 6.6125, 1e-6)
+	assert_almost_eq(balance.upgrade_cost("tap", 2).to_float(), 5 * 1.14 * 1.14, 1e-6)
 	assert_almost_eq(balance.upgrade_bonus("auto", 3), 6.0, 1e-9)
 
 
 func test_talents_and_seeds() -> void:
 	assert_eq(balance.talent_ids(), ["tap", "auto", "gold"] as Array[String])
-	assert_eq(balance.talent_max_level("gold"), 5)
+	assert_eq(balance.talent_max_level("gold"), 100)
 	assert_eq(balance.talent_cost(0), 1)
 	assert_almost_eq(balance.talent_bonus("tap", 3), 0.3, 1e-9)
 	assert_eq(balance.seeds_for(11), 12)

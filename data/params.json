@@ -428,5 +428,15 @@
     "key": "offline_loot_cap",
     "value": 20,
     "notes": "máximo de objetos por ausencia"
+  },
+  {
+    "key": "upgrade_milestone_every",
+    "value": 12,
+    "notes": "cada N niveles de una mejora con hito su efecto se multiplica"
+  },
+  {
+    "key": "upgrade_milestone_mult",
+    "value": 2,
+    "notes": "multiplicador de cada hito de mejora"
   }
 ]

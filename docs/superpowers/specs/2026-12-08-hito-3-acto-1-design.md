@@ -97,6 +97,25 @@ El objetivo del GDD §3 es: repetir la fase más alta superada con seguridad, ga
   - la primera Siega llega entre los minutos 20 y 30;
   - los ciclos siguientes duran 1–3 h.
 
+## 6. Resultado del simulador y ajuste
+
+El primer pase del simulador mostró un muro. El daño y la vida de las mejoras crecían de forma lineal y los enemigos ×1,55 (vida) y ×1,4 (daño) por fase. El bot se quedaba en la fase 16–18 durante 10 horas: los enemigos lo mataban en 4 s.
+
+**Ajuste** (solo números y una regla, todo en CSV):
+- **Hitos de mejora:** toque, automático y vida duplican su efecto cada 12 niveles (`upgrade_milestone_every`, `upgrade_milestone_mult`, columna `milestone`).
+- **Coste:** esas mejoras crecen ×1,14 por nivel (antes ×1,15).
+- **Talentos:** pasan de 5 a 100 niveles. Con 5 se llenaban en dos Siegas y la meta-progresión se paraba.
+
+**Barrido:** probé los hitos cada 10, 12, 13, 14, 15, 20 y 25 niveles, con costes de ×1,08 a ×1,15.
+- Cada 10 niveles con ×1,09: el acto se superaba en 6 min.
+- Cada 20 niveles con ×1,10: no se superaba en 12 h.
+
+**Resultado elegido** (`reports/simulacion.md`, 12 h, semilla 1):
+- Primera Siega hacia el minuto 31, en la fase 30. El objetivo era 20–30 min.
+- Ciclos de 30–45 min. El bot hace la Siega pronto; un jugador que espere más tendrá ciclos de 1–3 h.
+- El Espantapájaros cae hacia las 3,3 h. El muro es su furia: hay que hacer suficiente daño por segundo antes de que te mate. Bajar su vida a ×14 o ×16 no cambió nada.
+- Récord en la fase 48 a las 12 h. El progreso sigue, cada vez más lento, hasta que el Solsticio dé la siguiente capa.
+
 ## Decisiones
 
 - **Mecánicas por jefe:** se introducen de forma gradual, una zona tras otra. El Espantapájaros las combina todas.
@@ -105,6 +124,7 @@ El objetivo del GDD §3 es: repetir la fase más alta superada con seguridad, ga
 - **Curación del jefe:** es un porcentaje fijo por segundo de su vida máxima. Funciona como control de daño por segundo.
 - **Más allá de la fase 40:** las zonas se repiten en ciclo hasta el Acto 2.
 - **Sin conexión:** una muestra de 60 s con el código real, un tope de 8 h, la mitad del botín y sin experiencia.
+- **Economía:** hitos ×2 cada 12 niveles, coste ×1,14 y talentos hasta el nivel 100. Así el Acto 1 se supera en unas 3 h de juego activo.
 
 ## Riesgos
 

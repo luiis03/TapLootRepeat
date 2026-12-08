@@ -1,4 +1,4 @@
 id,per_level,max_level
-tap,0.1,5
-auto,0.1,5
-gold,0.1,5
+tap,0.1,100
+auto,0.1,100
+gold,0.1,100

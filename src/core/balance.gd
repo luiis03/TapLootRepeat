@@ -128,8 +128,14 @@ func upgrade_ids() -> Array[String]:
 	return _upgrade_ids.duplicate()
 
 
+## per_level · nivel; las mejoras con hito (milestone) se multiplican cada N niveles para que
+## el daño y la vida sigan el crecimiento exponencial de los enemigos.
 func upgrade_bonus(id: String, level: int) -> float:
-	return _row(_upgrades, id, "per_level") * level
+	var bonus := _row(_upgrades, id, "per_level") * level
+	if _upgrades.has(id) and _upgrades[id].get("milestone", false):
+		var every := int(param("upgrade_milestone_every"))
+		bonus *= pow(param("upgrade_milestone_mult"), level / every)
+	return minf(bonus, 1e300)  # niveles absurdos: sin infinitos que rompan BigNum
 
 
 func upgrade_cost(id: String, level: int) -> BigNum:

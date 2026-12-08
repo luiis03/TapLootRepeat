@@ -3,30 +3,35 @@
     "id": "tap",
     "per_level": 1,
     "base_cost": 5,
-    "cost_growth": 1.15
+    "cost_growth": 1.14,
+    "milestone": true
   },
   {
     "id": "auto",
     "per_level": 2,
     "base_cost": 5,
-    "cost_growth": 1.15
+    "cost_growth": 1.14,
+    "milestone": true
   },
   {
     "id": "hp",
     "per_level": 10,
     "base_cost": 5,
-    "cost_growth": 1.15
+    "cost_growth": 1.14,
+    "milestone": true
   },
   {
     "id": "ravens",
     "per_level": 0.1,
     "base_cost": 25,
-    "cost_growth": 1.2
+    "cost_growth": 1.2,
+    "milestone": false
   },
   {
     "id": "wolf",
     "per_level": 0.1,
     "base_cost": 25,
-    "cost_growth": 1.2
+    "cost_growth": 1.2,
+    "milestone": false
   }
 ]

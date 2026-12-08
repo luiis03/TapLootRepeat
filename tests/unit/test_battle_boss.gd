@@ -16,7 +16,7 @@ func before_each() -> void:
 	rng = RandomNumberGenerator.new()
 	rng.seed = 7
 	# Toque enorme para vencer la fase 10 al instante y vida de sobra para aguantar al jefe.
-	state.upgrades = {"tap": 1000000, "hp": 100000}
+	state.upgrades = {"tap": 400, "hp": 300}
 
 
 ## Batalla en la fase 10 con los 10 enemigos ya vencidos y el jefe recién aparecido.
