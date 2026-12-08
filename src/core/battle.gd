@@ -51,6 +51,7 @@ var _bell_ticks := 0
 var _warning_ticks := 0
 var _shield_ticks := 0
 var _shield_up := false
+
 ## Flecha de Ullr: toques que han acertado desde la última flecha.
 var _ullr_count := 0
 ## Ira de Thor: daño guardado para el siguiente enemigo.
@@ -58,6 +59,12 @@ var _thor_carry := BigNum.new()
 ## Aliento de Skadi: pasos de congelación que quedan y de inmunidad al hielo después.
 var _frozen_ticks := 0
 var _ice_immune_ticks := 0
+## Invocaciones: recarga (pasos), golpes o pasos que quedan y temporizador del siguiente golpe.
+var _summon_cd := {"ravens": 0, "wolf": 0}
+var _ravens_left := 0
+var _ravens_timer := 0
+var _wolf_left := 0
+var _wolf_timer := 0
 
 
 func _init(state: GameState, balance: Balance, rng: RandomNumberGenerator) -> void:
@@ -80,6 +87,8 @@ func tick() -> Array[Dictionary]:
 	_regenerate()
 	_decay_combo()
 	_shield_ticks = maxi(0, _shield_ticks - 1)
+	for kind: String in _summon_cd:
+		_summon_cd[kind] = maxi(0, _summon_cd[kind] - 1)
 	if _mode == Mode.SPAWNING:
 		_spawn_ticks_left -= 1
 		if _spawn_ticks_left <= 0:
@@ -90,6 +99,7 @@ func tick() -> Array[Dictionary]:
 	if _auto_progress >= period:
 		_auto_progress -= period
 		_strike("auto_hit", ArcherStats.auto_damage(_state, _balance), events)
+	_summons_turn(events)
 	if has_enemy() and is_boss:
 		_boss_turn(events)
 	if has_enemy() and _frozen_ticks == 0:
@@ -126,6 +136,38 @@ func activate_shield() -> Array[Dictionary]:
 	_shield_up = _warning_ticks > 0
 	events.append({"type": "shield", "ok": _shield_up})
 	return events
+
+
+## Invoca un espíritu ("ravens" o "wolf"). No hace nada si recarga o ya está activo.
+## Se puede invocar durante la pausa entre enemigos: empieza a actuar al aparecer el siguiente.
+func summon(kind: String) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	if not _summon_cd.has(kind) or _summon_cd[kind] > 0 or summon_active(kind):
+		return events
+	_summon_cd[kind] = _ticks(kind + "_cooldown_s")
+	if kind == "ravens":
+		_ravens_left = int(_balance.param("ravens_hits"))
+		_ravens_timer = 0
+	else:
+		var tier := ArcherStats.saga_tier(_state, "fenrir")
+		var mult := 1.0
+		if tier > 0:
+			mult = _balance.param(
+				"fenrir_duration_mult_divine" if tier == 2 else "fenrir_duration_mult"
+			)
+		_wolf_left = roundi(_ticks("wolf_duration_s") * mult)
+		_wolf_timer = 0
+	events.append({"type": "summon", "kind": kind})
+	return events
+
+
+func summon_active(kind: String) -> bool:
+	return _ravens_left > 0 if kind == "ravens" else _wolf_left > 0
+
+
+## Segundos que le quedan a la invocación para volver a estar lista.
+func summon_cooldown(kind: String) -> float:
+	return int(_summon_cd.get(kind, 0)) * _tick_s
 
 
 ## Segundos de un parámetro convertidos a pasos enteros.
@@ -238,6 +280,57 @@ func _strike(type: String, base: BigNum, events: Array[Dictionary]) -> BigNum:
 	_leech(amount)
 	_damage_enemy(amount, events)
 	return amount
+
+
+## Cuervos (escalan con el toque) y lobo (con el automático). Solo actúan con enemigo delante;
+## en la pausa entre enemigos se quedan en espera. No hacen crítico ni llenan el combo.
+func _summons_turn(events: Array[Dictionary]) -> void:
+	if _ravens_left > 0 and has_enemy():
+		_ravens_timer += 1
+		if _ravens_timer >= _ticks("ravens_hit_every_s"):
+			_ravens_timer = 0
+			_ravens_left -= 1
+			var base := ArcherStats.tap_damage(_state, _balance)
+			_summon_hit("raven_hit", base, "ravens", "ravens_tap_mult", events)
+	if _wolf_left > 0 and has_enemy():
+		_wolf_left -= 1
+		_wolf_timer += 1
+		if _wolf_timer >= _ticks("wolf_bite_every_s"):
+			_wolf_timer = 0
+			var base := ArcherStats.auto_damage(_state, _balance)
+			var dealt := _summon_hit("wolf_bite", base, "wolf", "wolf_auto_mult", events)
+			_fenrir_heal(dealt)
+
+
+## Golpe de invocación: × multiplicador × nivel de habilidad × daño a jefes. Devuelve el daño
+## que de verdad entra (sin el sobrante).
+func _summon_hit(
+	type: String, base: BigNum, kind: String, mult_key: String, events: Array[Dictionary]
+) -> BigNum:
+	var mult := _balance.param(mult_key) * (1.0 + _balance.upgrade_bonus(kind, _state.level(kind)))
+	if is_boss:
+		mult *= 1.0 + ArcherStats.stat(_state, _balance, "boss_dmg") / 100.0
+	var amount := base.mul(BigNum.from_float(mult))
+	var dealt := enemy_hp if amount.is_greater_than(enemy_hp) else amount
+	events.append({"type": type, "amount": amount})
+	_damage_enemy(amount, events)
+	return dealt
+
+
+## Hambre de Fenrir: cada mordisco cura un % de su daño efectivo, con tope por mordisco.
+func _fenrir_heal(dealt: BigNum) -> void:
+	var tier := ArcherStats.saga_tier(_state, "fenrir")
+	if tier == 0:
+		return
+	var divine := tier == 2
+	var max_hp := ArcherStats.max_hp(_state, _balance)
+	var pct := _balance.param("fenrir_heal_pct_divine" if divine else "fenrir_heal_pct")
+	var cap_pct := _balance.param("fenrir_heal_cap_pct_divine" if divine else "fenrir_heal_cap_pct")
+	var heal := dealt.mul(BigNum.from_float(pct / 100.0))
+	var cap := max_hp.mul(BigNum.from_float(cap_pct / 100.0))
+	archer_hp = archer_hp.add(cap if heal.is_greater_than(cap) else heal)
+	if archer_hp.is_greater_than(max_hp):
+		archer_hp = max_hp
 
 
 ## Flecha de Ullr: cada N toques que aciertan, una flecha de 3 × el daño final del toque.
@@ -364,6 +457,8 @@ func _on_death(events: Array[Dictionary]) -> void:
 	archer_hp = ArcherStats.max_hp(_state, _balance)
 	_ullr_count = 0
 	_thor_carry = BigNum.new()
+	_ravens_left = 0
+	_wolf_left = 0
 	_combo_taps = 0.0
 	_update_combo()
 	_start_phase()

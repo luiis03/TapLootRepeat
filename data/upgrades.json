@@ -16,5 +16,17 @@
     "per_level": 10,
     "base_cost": 5,
     "cost_growth": 1.15
+  },
+  {
+    "id": "ravens",
+    "per_level": 0.1,
+    "base_cost": 25,
+    "cost_growth": 1.2
+  },
+  {
+    "id": "wolf",
+    "per_level": 0.1,
+    "base_cost": 25,
+    "cost_growth": 1.2
   }
 ]
