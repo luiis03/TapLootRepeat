@@ -69,13 +69,14 @@ Valores iniciales **(propuesta de Claude; se ajustan en el CSV, no son decisione
 | Vida del enemigo | 10 · 1,55^(fase−1) |
 | Golpe del enemigo | 2 · 1,4^(fase−1) cada 2 s |
 | Oro por enemigo | 2 · 1,5^(fase−1) |
-| Arquera | daño de toque 1; automático 1 golpe/s con 0,5× el daño de toque; vida 50; regenera 1 %/s |
+| Arquera | daño de toque 1; automático 1 golpe/s de 2 (2× el toque, para que tocar a 4–5 toques/s rinda ~4×); vida 50; regenera 1 %/s |
 | Combo | 20 toques para llenarse; se vacía 4 puntos/s tras 1 s sin tocar; golpe = 10× daño de toque |
 | Jefe | vida = 12× la del enemigo de la fase 10; golpe normal = enemigo fase 10, cada 2 s |
 | Campana | cada 8 s; aviso 1,5 s; golpe fuerte = 40 % de la vida máxima de la arquera |
 | Espíritu protector | recarga 5 s; bloquea si se activa durante el aviso |
 | Furia | a los 30 s; cada 5 s: daño ×1,5 e intervalo ×0,85 |
-| Mejoras | +1 (toque), +0,5 (automático), +10 (vida) por nivel; coste 5 · 1,15^nivel |
+| Mejoras | +1 (toque), +2 (automático), +10 (vida) por nivel; coste 5 · 1,15^nivel |
+| Jefe: oro | 10× el oro del enemigo de su fase |
 | Loot | 8 % por enemigo, el jefe siempre suelta 1; arco con +(5–15) % × (1 + 0,2·(fase−1)) de daño |
 | Semillas de la Siega | ⌊fase_máx_ciclo² / 10⌋ (fase 11 tras el primer jefe → 12 Semillas) |
 | Talentos | 3 talentos × 5 niveles; +10 % por nivel; coste en Semillas = nivel + 1 |
