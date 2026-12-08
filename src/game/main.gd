@@ -1,9 +1,122 @@
 extends Control
-## Pantalla provisional del hito 0: comprueba que el proyecto arranca (también en la web).
+## Pantalla gris del hito 1: une el núcleo (Battle, Economy) con la vista y el guardado.
 
-@onready var _label: Label = $Label
+const UpgradesTab := preload("res://src/game/ui/upgrades_tab.gd")
+const EquipmentTab := preload("res://src/game/ui/equipment_tab.gd")
+const TalentsTab := preload("res://src/game/ui/talents_tab.gd")
+
+var _balance := Balance.load_default()
+var _save := SaveService.new()
+var _state: GameState
+var _rng := RandomNumberGenerator.new()
+var _battle: Battle
+var _step: FixedStep
+var _view: BattleView
+var _tabs := TabContainer.new()
+var _upgrades: UpgradesTab
+var _equipment: EquipmentTab
+var _talents: TalentsTab
 
 
 func _ready() -> void:
-	var gold := BigNum.new(1.5, 18)
-	_label.text = "Skörd: An Idle Saga\nHito 0\n\nOro de prueba: %s" % gold.format()
+	_state = _save.load_state()
+	_rng.seed = _state.rng_seed
+	_step = FixedStep.new(_balance.param("tick_s"))
+	_build_ui()
+	_new_battle()
+
+
+func _process(delta: float) -> void:
+	var dirty := false
+	for i in _step.advance(delta):
+		dirty = _handle(_battle.tick()) or dirty
+	if dirty:
+		_refresh_tabs()
+	_view.refresh(_battle, _state, _balance)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED]:
+		if _state != null:
+			_save.save(_state)
+
+
+## Pasa los eventos a la vista y guarda en los momentos clave. Devuelve si cambió el oro o el arco.
+func _handle(events: Array[Dictionary]) -> bool:
+	if events.is_empty():
+		return false
+	_view.show_events(events)
+	var dirty := false
+	for e in events:
+		match e["type"]:
+			"phase_cleared", "death":
+				_save.save(_state)
+				dirty = true
+			"enemy_killed", "loot":
+				dirty = true
+	return dirty
+
+
+func _new_battle() -> void:
+	_battle = Battle.new(_state, _balance, _rng)
+	_refresh_tabs()
+
+
+func _on_tapped() -> void:
+	if _handle(_battle.tap()):
+		_refresh_tabs()
+
+
+func _on_shield() -> void:
+	_handle(_battle.activate_shield())
+
+
+func _on_bought() -> void:
+	_save.save(_state)
+	_refresh_tabs()
+
+
+func _on_harvested() -> void:
+	_save.save(_state)
+	_new_battle()
+
+
+func _refresh_tabs() -> void:
+	_upgrades.refresh()
+	_equipment.refresh()
+	_talents.refresh()
+
+
+func _build_ui() -> void:
+	var root := VBoxContainer.new()
+	root.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(root)
+	_view = BattleView.new()
+	_view.size_flags_vertical = SIZE_EXPAND_FILL
+	_view.size_flags_stretch_ratio = 6.0
+	_view.tapped.connect(_on_tapped)
+	_view.shield_pressed.connect(_on_shield)
+	root.add_child(_view)
+
+	_tabs.size_flags_vertical = SIZE_EXPAND_FILL
+	_tabs.size_flags_stretch_ratio = 4.0
+	_tabs.add_theme_font_size_override("font_size", 24)
+	root.add_child(_tabs)
+	_upgrades = _add_tab(UpgradesTab.new(), "Mejoras")
+	_upgrades.changed.connect(_on_bought)
+	_equipment = _add_tab(EquipmentTab.new(), "Equipo")
+	_add_tab(VBoxContainer.new(), "Herrería")
+	_talents = _add_tab(TalentsTab.new(), "Yggdrasil")
+	_talents.changed.connect(_on_bought)
+	_talents.harvested.connect(_on_harvested)
+	_add_tab(VBoxContainer.new(), "Salón")
+	_tabs.set_tab_disabled(2, true)
+	_tabs.set_tab_disabled(4, true)
+
+
+func _add_tab(tab: VBoxContainer, title: String) -> VBoxContainer:
+	tab.name = title
+	tab.set("state", _state)
+	tab.set("balance", _balance)
+	_tabs.add_child(tab)
+	return tab
