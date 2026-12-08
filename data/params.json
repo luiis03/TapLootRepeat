@@ -398,5 +398,35 @@
     "key": "boss_heal_pct_per_s",
     "value": 1,
     "notes": "curación del jefe en su segunda fase (% de su vida máxima por segundo)"
+  },
+  {
+    "key": "offline_cap_h",
+    "value": 8,
+    "notes": "tope de horas del progreso sin conexión"
+  },
+  {
+    "key": "offline_min_s",
+    "value": 60,
+    "notes": "ausencias más cortas no cuentan (s)"
+  },
+  {
+    "key": "offline_sample_s",
+    "value": 60,
+    "notes": "segundos de combate real que se simulan para estimar la granja"
+  },
+  {
+    "key": "offline_safe_hp_pct",
+    "value": 50,
+    "notes": "la fase es segura si la arquera no baja de este % de vida en la muestra"
+  },
+  {
+    "key": "offline_loot_factor",
+    "value": 0.5,
+    "notes": "fracción de los objetos que caerían jugando"
+  },
+  {
+    "key": "offline_loot_cap",
+    "value": 20,
+    "notes": "máximo de objetos por ausencia"
   }
 ]

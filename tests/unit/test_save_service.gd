@@ -68,7 +68,10 @@ func test_version_1_save_loads_without_the_old_bow() -> void:
 	assert_false(FileAccess.file_exists(DIR + "/save.bad.json"))
 
 
-func test_saved_file_is_version_2() -> void:
-	SaveService.new(PATH).save(GameState.new())
+func test_saved_file_is_version_3_and_stamps_the_time() -> void:
+	var state := GameState.new()
+	SaveService.new(PATH).save(state)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	assert_eq(int(data["version"]), 2)
+	assert_eq(int(data["version"]), 3)
+	assert_almost_eq(state.last_seen, int(Time.get_unix_time_from_system()), 5)
+	assert_eq(int(data["state"]["last_seen"]), state.last_seen)

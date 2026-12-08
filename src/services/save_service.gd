@@ -4,7 +4,8 @@ extends RefCounted
 ## ningún dato personal (requisito de privacidad del autor).
 
 ## v2 (hito 2): equipo e inventario. Las v1 se cargan sin el arco del hito 1.
-const VERSION := 2
+## v3 (hito 3): estado de los generadores de azar y hora del último guardado.
+const VERSION := 3
 const MIN_VERSION := 1
 
 var _path: String
@@ -15,7 +16,9 @@ func _init(path: String = "user://save.json") -> void:
 
 
 ## Escribe en un temporal y lo renombra, para no dejar nunca una partida a medias.
+## Apunta la hora para calcular el progreso sin conexión al volver.
 func save(state: GameState) -> bool:
+	state.last_seen = int(Time.get_unix_time_from_system())
 	DirAccess.make_dir_recursive_absolute(_path.get_base_dir())
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)

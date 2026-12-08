@@ -47,11 +47,14 @@ var shield_cooldown: float:
 	get:
 		return _shield_ticks * _tick_s
 
+## Modo granja (progreso sin conexión): repite la fase sin jefe ni avance.
+var farm := false
+
 var _state: GameState
 var _balance: Balance
 var _rng: RandomNumberGenerator
 ## Críticos y esquivas: generador aparte para que el número de toques no cambie el loot.
-var _crit_rng := RandomNumberGenerator.new()
+var _crit_rng: RandomNumberGenerator
 var _mode := Mode.SPAWNING
 var _tick_s: float
 var _spawn_ticks_left := 0
@@ -94,7 +97,7 @@ func _init(state: GameState, balance: Balance, rng: RandomNumberGenerator) -> vo
 	_state = state
 	_balance = balance
 	_rng = rng
-	_crit_rng.seed = hash("crit:%d" % state.rng_seed)
+	_crit_rng = state.rng("crit")
 	_tick_s = balance.param("tick_s")
 	archer_hp = ArcherStats.max_hp(state, balance)
 	_start_phase()
@@ -545,6 +548,9 @@ func _on_enemy_killed(events: Array[Dictionary]) -> void:
 		var result := Inventory.receive(_state, _balance, item)
 		events.append({"type": "loot", "item": item, "result": result})
 	enemy_index += 1
+	if farm and enemy_index >= enemies_total:
+		_start_phase()
+		return
 	if is_boss or (enemy_index >= enemies_total and not _balance.is_boss_phase(phase)):
 		_advance_phase(events)
 	else:
