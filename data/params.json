@@ -1,0 +1,167 @@
+[
+  {
+    "key": "tick_s",
+    "value": 0.1,
+    "notes": "paso de tiempo fijo del combate (s)"
+  },
+  {
+    "key": "spawn_gap_s",
+    "value": 0.5,
+    "notes": "pausa entre enemigos (s)"
+  },
+  {
+    "key": "enemy_hp_base",
+    "value": 10,
+    "notes": "vida del enemigo en la fase 1"
+  },
+  {
+    "key": "enemy_hp_growth",
+    "value": 1.55,
+    "notes": "multiplicador de vida por fase"
+  },
+  {
+    "key": "enemy_dmg_base",
+    "value": 2,
+    "notes": "golpe del enemigo en la fase 1"
+  },
+  {
+    "key": "enemy_dmg_growth",
+    "value": 1.4,
+    "notes": "multiplicador del golpe por fase"
+  },
+  {
+    "key": "enemy_attack_interval_s",
+    "value": 2,
+    "notes": "segundos entre golpes del enemigo"
+  },
+  {
+    "key": "enemy_gold_base",
+    "value": 2,
+    "notes": "oro por enemigo en la fase 1"
+  },
+  {
+    "key": "enemy_gold_growth",
+    "value": 1.5,
+    "notes": "multiplicador del oro por fase"
+  },
+  {
+    "key": "tap_damage_base",
+    "value": 1,
+    "notes": "daño de toque inicial"
+  },
+  {
+    "key": "auto_damage_base",
+    "value": 2,
+    "notes": "daño del ataque automático inicial"
+  },
+  {
+    "key": "auto_interval_s",
+    "value": 1,
+    "notes": "segundos entre ataques automáticos"
+  },
+  {
+    "key": "archer_hp_base",
+    "value": 50,
+    "notes": "vida inicial de la arquera"
+  },
+  {
+    "key": "regen_pct_per_s",
+    "value": 1,
+    "notes": "regeneración (% de la vida máxima por segundo)"
+  },
+  {
+    "key": "combo_taps",
+    "value": 20,
+    "notes": "toques para llenar la barra de combo"
+  },
+  {
+    "key": "combo_decay_delay_s",
+    "value": 1,
+    "notes": "segundos sin tocar antes de que se vacíe"
+  },
+  {
+    "key": "combo_decay_per_s",
+    "value": 4,
+    "notes": "toques que se vacían por segundo"
+  },
+  {
+    "key": "combo_multiplier",
+    "value": 10,
+    "notes": "golpe de combo = N veces el daño de toque"
+  },
+  {
+    "key": "boss_hp_mult",
+    "value": 12,
+    "notes": "vida del jefe = N veces la del enemigo de su fase"
+  },
+  {
+    "key": "boss_gold_mult",
+    "value": 10,
+    "notes": "oro del jefe = N veces el del enemigo de su fase"
+  },
+  {
+    "key": "bell_interval_s",
+    "value": 8,
+    "notes": "segundos entre campanas del jefe"
+  },
+  {
+    "key": "bell_warning_s",
+    "value": 1.5,
+    "notes": "aviso antes del golpe fuerte (s)"
+  },
+  {
+    "key": "bell_hit_pct",
+    "value": 40,
+    "notes": "golpe fuerte (% de la vida máxima de la arquera)"
+  },
+  {
+    "key": "shield_cooldown_s",
+    "value": 5,
+    "notes": "recarga del espíritu protector (s)"
+  },
+  {
+    "key": "fury_start_s",
+    "value": 30,
+    "notes": "segundos hasta la furia del jefe"
+  },
+  {
+    "key": "fury_step_s",
+    "value": 5,
+    "notes": "cada cuántos segundos sube la furia"
+  },
+  {
+    "key": "fury_damage_mult",
+    "value": 1.5,
+    "notes": "multiplicador de daño por nivel de furia"
+  },
+  {
+    "key": "fury_interval_mult",
+    "value": 0.85,
+    "notes": "multiplicador del intervalo por nivel de furia"
+  },
+  {
+    "key": "loot_chance",
+    "value": 0.08,
+    "notes": "probabilidad de que un enemigo suelte un arco"
+  },
+  {
+    "key": "loot_min_pct",
+    "value": 5,
+    "notes": "bonus mínimo del arco (%)"
+  },
+  {
+    "key": "loot_max_pct",
+    "value": 15,
+    "notes": "bonus máximo del arco (%)"
+  },
+  {
+    "key": "loot_phase_growth",
+    "value": 0.2,
+    "notes": "crecimiento del bonus por fase"
+  },
+  {
+    "key": "death_phases_back",
+    "value": 2,
+    "notes": "fases que se retroceden al morir"
+  }
+]

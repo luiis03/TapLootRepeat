@@ -19,6 +19,7 @@ Juego para **móvil en vertical**: un "tap to riches" con loot estilo Diablo y r
 - **Una PR por funcionalidad.** La descripción va en español: qué hace, cómo probarlo (enlace a la versión web en GitHub Pages) y el resumen de la revisión.
 - Antes de abrir la PR: tests en verde, **cobertura ≥ 80 %** en `src/core/` y `src/services/`, gdlint limpio y revisión con el plugin `code-review`.
 - Las tareas e hitos van como **issues y milestones de GitHub**.
+- **Fusión autónoma (autorizada por el autor):** Claude fusiona una PR sin preguntar cuando la CI está en verde y la revisión no deja problemas importantes. Lo que el autor sigue decidiendo: diseño, probar jugando y visto bueno del arte.
 
 ## Arquitectura (resumen; detalle en GDD §10)
 - `src/core/`: lógica pura sin nodos ni dibujo. 100 % testeable. La usan el juego y el simulador.
@@ -48,5 +49,6 @@ Se recogen los **datos mínimos**: solo el nombre de usuario (el que el jugador 
 ## Estado actual
 - [x] Diseño (GDD) y herramientas definidas.
 - [x] Hito 0: proyecto Godot, GUT, CI (lint + tests + cobertura + exportación web), `bignum.gd`, `csv_to_json.py` y cobertura propia (`tools/check_coverage.py`).
-- [ ] **Siguiente: hito 1.** Prototipo gris de combate (ver GDD §11).
+- [x] Hito 1: prototipo gris de combate (`Battle`, `Economy`, `Loot`, `SaveService`, pantalla gris jugable). Falta que el autor lo pruebe jugando.
+- [ ] **Siguiente: hito 2.** Bucle Diablo (ver GDD §11).
 - [ ] En paralelo al hito 1: `/art-bible` y el primer Soul de la arquera.

@@ -21,10 +21,12 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run_tests  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 MEASURED_DIRS = ("src/core", "src/services")
@@ -179,15 +181,11 @@ def main(argv: list[str] | None = None) -> int:
         helper.mkdir()
         (helper / "skord_coverage.gd").write_text(HELPER_GD, encoding="utf-8", newline="\n")
         (helper / "post_run.gd").write_text(POST_RUN_GD, encoding="utf-8", newline="\n")
-        common = [godot, "--headless", "--path", str(work)]
-        subprocess.run([*common, "--import"], capture_output=True, timeout=600)
-        run = subprocess.run(
-            [*common, "-s", "addons/gut/gut_cmdln.gd", "-gexit",
-             f"-gpost_run_script=res://{HELPER_DIR}/post_run.gd"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+        code, output = run_tests.run(
+            godot, work, [f"-gpost_run_script=res://{HELPER_DIR}/post_run.gd"])
         hits_file = helper / "hits.json"
-        if run.returncode != 0 or not hits_file.is_file():
-            print((run.stdout + run.stderr)[-4000:])
+        if code != 0 or not hits_file.is_file():
+            print(output[-4000:])
             print("ERROR: GUT terminó con error (salida arriba); sin tests en verde no hay "
                   "cobertura.", file=sys.stderr)
             return 1
